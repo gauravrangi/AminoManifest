@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en" data-theme="bone">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AminoAuditor · Compare peptide prices</title>
+<link rel="icon" href="assets/favicon.svg">
+<link rel="preload" href="assets/unbounded.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+<script defer src="assets/catalog.js"></script>
+<script defer src="assets/app.js"></script>
+</head><body>
+<!-- These display filters affect only the printed teal ink. Preserve the
+     original files and keep glass, metal, label type and registration marks. -->
+<svg aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;pointer-events:none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<filter id="ink-00F0B5" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+  <feColorMatrix in="SourceGraphic" type="matrix" result="coverage" values="
+    0 0 0 0 0
+    0 0 0 0 0
+    0 0 0 0 0
+   -7 0 7 0 -.20"/>
+  <feColorMatrix in="SourceGraphic" type="matrix" result="tone" values="
+    0 1.075 0 0 0
+    0 1.075 0 0 0
+    0 1.075 0 0 0
+   -6.5 11 -4.5 0 -.19"/>
+  <feColorMatrix in="tone" type="matrix" result="signal" values="
+    0 0.00000000 0 0 0
+    0 0.94117647 0 0 0
+    0 0.70980392 0 0 0
+    0 0 0 1 0"/>
+  <feComposite in="signal" in2="coverage" operator="in" result="ink"/>
+  <feComposite in="ink" in2="SourceGraphic" operator="atop"/>
+</filter>
+<filter id="ink-FF5733" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+  <feColorMatrix in="SourceGraphic" type="matrix" result="coverage" values="
+    0 0 0 0 0
+    0 0 0 0 0
+    0 0 0 0 0
+   -7 0 7 0 -.20"/>
+  <feColorMatrix in="SourceGraphic" type="matrix" result="tone" values="
+    0 1.075 0 0 0
+    0 1.075 0 0 0
+    0 1.075 0 0 0
+   -6.5 11 -4.5 0 -.19"/>
+  <feColorMatrix in="tone" type="matrix" result="signal" values="
+    0 1.00000000 0 0 0
+    0 0.34117647 0 0 0
+    0 0.20000000 0 0 0
+    0 0 0 1 0"/>
+  <feComposite in="signal" in2="coverage" operator="in" result="ink"/>
+  <feComposite in="ink" in2="SourceGraphic" operator="atop"/>
+</filter>
+<filter id="ink-1E40FF" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+  <feColorMatrix in="SourceGraphic" type="matrix" result="coverage" values="
+    0 0 0 0 0
+    0 0 0 0 0
+    0 0 0 0 0
+   -7 0 7 0 -.20"/>
+  <feColorMatrix in="SourceGraphic" type="matrix" result="tone" values="
+    0 1.075 0 0 0
+    0 1.075 0 0 0
+    0 1.075 0 0 0
+   -6.5 11 -4.5 0 -.19"/>
+  <feColorMatrix in="tone" type="matrix" result="signal" values="
+    0 0.11764706 0 0 0
+    0 0.25098039 0 0 0
+    0 1.00000000 0 0 0
+    0 0 0 1 0"/>
+  <feComposite in="signal" in2="coverage" operator="in" result="ink"/>
+  <feComposite in="ink" in2="SourceGraphic" operator="atop"/>
+</filter>
+</defs>
+</svg>
+
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="i-mark" viewBox="0 0 24 24"><path d="M5 3h14v18l-7-5-7 5z"/></symbol>
+ <symbol id="i-left" viewBox="0 0 24 24"><path d="M21 12H4m7-7-7 7 7 7"/></symbol>
+ <symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 3h7v7m-7 0 7-7M10 21H3v-7m7 0-7 7"/></symbol>
+ <symbol id="i-find" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></symbol>
+ <symbol id="i-grid" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></symbol>
+ <symbol id="i-table" viewBox="0 0 24 24"><path d="M2 4h20v16H2zM2 9h20M9 9v11m6-11v11"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24"><path d="M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4zM8 8v2m0 1v2m0 1v2"/></symbol>
+ <symbol id="i-right" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24"><path d="m5 8 7 7 7-7"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 3v7h7M4 9a8.5 8.5 0 1 1 .5 8"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+</svg>
+<a href="#results" class="skip">Skip to results</a>
+<main><div class="top"><div class="sig" aria-hidden="true"><i></i><i></i><i></i></div><span>US // USD</span><button type="button" id="viewSwitch" aria-controls="inspector poster" aria-expanded="false">Inspect vials</button><b>AFFILIATE LINKS<span> &nbsp; / &nbsp; WE MAY EARN A COMMISSION</span></b></div><header><div class="brand"><svg aria-hidden="true" viewBox="0 0 53 36"><path fill="currentColor" d="M0 33 14 3h9L9 33Zm13 0L27 3h8l11 30h-9l-7-19-8 19Z"/><path fill="currentColor" stroke="currentColor" stroke-width="1.4" d="M41 3h10v10H41z"/></svg>AminoAuditor</div>
+  <nav id="navigation" aria-label="Catalog"><button id="pricing" data-help aria-haspopup="dialog">How prices work</button>
+   <button id="all" aria-label="All products" aria-pressed="true">All<span>products</span></button>
+   <button id="saved" aria-pressed="false">Saved (0)</button>
+<button id="openManifest" aria-controls="builder" aria-haspopup="dialog"><span>Manifest<span class="longName"> Builder</span></span><b id="mfCount">00</b></button></nav>
+
+ </header>
+<section id="campaign" aria-labelledby="heroTitle">
+<div class="heroText">
+<h1 id="heroTitle"><span>COMPARE PEPTIDES</span> <span>GET THE BEST PRICES</span></h1>
+<p>See what each vendor charges after discounts.</p>
+<form class="findForm" role="search" id="catalogSearch">
+<label for="q" class="reticle" aria-label="Search peptides">
+<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="13.5" cy="13.5" r="9"/><path d="M20 20 29 29M13.5 1v7m0 11v7M1 13.5h7m11 0h7"/><path d="M12 12h3v3h-3z" fill="currentColor" stroke="none"/></svg>
+</label>
+<input id="q" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Search peptides" aria-label="Search peptides or aliases" aria-controls="cards matrix" aria-keyshortcuts="/" enterkeyhint="search">
+<kbd aria-hidden="true">/</kbd>
+<button type="button" id="clearSearch" aria-label="Clear search" hidden><svg aria-hidden="true" class="ico"><use href="#i-x"/></svg></button>
+<button class="run" aria-label="Show search results" type="submit"><svg aria-hidden="true" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M1 12h28M18 2l10 10-10 10"/></svg></button>
+</form>
+</div>
+<div class="billboard">
+<a id="poster" href="#results" aria-label="See peptide prices">
+<img width="1672" height="941" fetchpriority="high" alt="Specimen grid with mint, vermilion and cobalt vial caps" src="assets/hero.webp" srcset="assets/hero-small.webp 800w, assets/hero.webp 1672w" sizes="(max-width:730px) 100vw, 51vw">
+</a>
+<div class="plate" id="inspector" hidden role="group" aria-label="Specimen inspector"><img alt="" data-src="assets/inspector-01.webp"><div class="ruler"></div><span class="fig" aria-live="polite"><strong>GHK-Cu</strong></span><span class="leader"></span><span class="scan"></span><span class="target"></span><span class="ref">AM–01</span><div class="index" aria-label="Featured specimens"></div></div>
+</div></section>
+<aside class="ruoNotice" aria-label="Research use only"><b>RESEARCH USE ONLY</b><span>All listed compounds are for laboratory research use only, not for human or veterinary consumption. AminoAuditor makes no dosing, injection, or medical claims.</span></aside>
+<section id="results" aria-label="Price comparisons" tabindex="-1">
+<div class="catalogRail">
+<div id="status" role="status" aria-live="polite"></div><span class="estimateNote">Est. USD · Before tax &amp; shipping</span>
+<div class="railActions">
+<button id="filterToggle" aria-controls="refine" aria-expanded="false"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 7H7M11 7H22M2 17H13M17 17H22"/><circle cx="9" cy="7" r="2.2"/><circle cx="15" cy="17" r="2.2"/></svg>Filters<span id="filterCount"></span></button>
+<input type="hidden" id="sort"><details id="sorting"><summary aria-label="Sort products"><span id="sortlabel">Sort by</span><svg class="ico"><use href="#i-down"/></svg></summary><div role="group" aria-label="Sort by"><button data-order="">Featured</button><button data-order="az">Name A–Z</button><button data-order="low">Lowest price</button></div></details><div class="seg"><button id="grid" aria-label="Cards" title="Cards"><svg class="ico"><use href="#i-grid"/></svg>Cards</button><button id="compare" aria-label="Compare" title="Compare by vendor"><svg class="ico"><use href="#i-table"/></svg>Compare</button></div>
+</div>
+</div>
+<div id="refine" hidden>
+<div class="scope" role="group" aria-label="Product type"><input id="scope" type="hidden"><button data-type="">All</button><button data-type="p">Peptides</button><button data-type="b">Blends</button></div><button id="first" aria-pressed="false" title="Include first-order discounts"><svg class="ico" viewBox="0 0 18 18"><path d="m3 9 4 4 8-9"/></svg>First-order discounts</button>
+<button class="reset" id="reset" aria-label="Reset filters"><svg class="ico"><use href="#i-reset"/></svg>Reset</button>
+<button id="mobile-help" data-help aria-haspopup="dialog">How prices work</button>
+</div>
+<div id="cards"></div><div id="matrix" class="matrix" hidden></div></section>
+<footer>
+ <div class="legalCopy">
+  <p><strong>Laboratory research use only.</strong> All listed compounds are for laboratory research use only, not for human or veterinary consumption. AminoAuditor makes no dosing, injection, or medical claims.</p>
+  <p>We may earn a commission when you buy through our links or use our codes. Prices reflect the Dec 20, 2026 catalog snapshot and exclude shipping and tax. Molecular weights are approximate. Artwork is illustrative.</p>
+ </div>
+ <div class="legalLinks">
+  <a href="#privacy" data-info="privacy" aria-haspopup="dialog">Privacy Policy</a>
+  <a href="#terms" data-info="terms" aria-haspopup="dialog">Terms of Use</a>
+  <a href="#contact" data-info="contact" aria-haspopup="dialog">Contact</a>
+  <button id="backtop">Back to top ↑</button>
+ </div>
+</footer>
+<dialog id="siteInfo" aria-labelledby="infoTitle">
+ <div class="offers-head"><div class="sig" aria-hidden="true"><i></i><i></i><i></i></div><span class="micro">AminoAuditor &nbsp; // &nbsp; US</span>
+ <button type="button" aria-label="Close information" id="closeInfo" autofocus><svg class="ico"><use href="#i-x"/></svg></button></div>
+ <section class="infoText"><h2 id="infoTitle"></h2><div id="infoBody"></div></section>
+</dialog>
+<template id="privacy">
+ <p class="micro">Effective Dec 20, 2026</p>
+ <h3>Saved items on this device</h3>
+ <p>We use your browser’s localStorage to save bookmarks and your manifest, including product sizes, vendors and quantities. These choices stay in this browser. Anyone using the same browser profile may be able to see them. Remove saved items or clear your manifest in the site. Clear site data in your browser to erase all saved settings.</p>
+ <h3>Links and commissions</h3>
+ <p>Vendor links can include our affiliate identifier and the selected product or size. When you open a store, the vendor and its partners may receive your IP address, browser information and referring page, set cookies, and report qualifying purchases to us for commission tracking. Their own privacy policies apply. We do not send your entire manifest to stores.</p>
+ <h3>Hosting and email</h3>
+ <p>Our hosting provider may process technical request logs for delivery and security. If you email us, we use your address and the information you provide to respond and to investigate reported errors. Orders and payments take place on vendor websites.</p>
+ <p>For privacy questions or requests, email <a href="mailto:holisticagrangi@gmail.com">holisticagrangi@gmail.com</a>.</p>
+</template>
+<template id="terms">
+ <p class="micro">Effective Dec 20, 2026</p>
+ <h3>Research use only</h3>
+ <p>All listed compounds are for laboratory research use only, not for human or veterinary consumption. AminoAuditor makes no dosing, injection, or medical claims. This site provides price comparisons and does not offer medical guidance. Follow applicable laws and each vendor’s research and eligibility requirements.</p>
+ <h3>Prices and availability</h3>
+ <p>Prices are snapshots in USD for the indicated package. Stock, prices and discount eligibility may change. Estimates exclude shipping and taxes, do not stack promotions and do not divide a price across free items. Check the item, size, quantity and final price with the vendor before ordering.</p>
+ <h3>Affiliate relationships</h3>
+ <p>We may earn a commission when you purchase through our links or use our codes. Listed offers are limited to the stores we track. A listing does not certify a vendor or guarantee the identity, quality or safety of any compound.</p>
+ <h3>Vendor orders</h3>
+ <p>Vendors handle sales, payment, fulfillment and returns under their own terms. Contact the store directly about an order. Email <a href="mailto:holisticagrangi@gmail.com">holisticagrangi@gmail.com</a> to report a listing error.</p>
+</template>
+<template id="contact">
+ <p>For listing corrections, affiliate inquiries or privacy questions, email us at</p>
+ <p><a class="mailLink" href="mailto:holisticagrangi@gmail.com">holisticagrangi@gmail.com</a></p>
+ <p>For a price correction, include the vendor, product, package size and a link to the listing. Please leave out payment and personal health information.</p>
+ <p>For delivery, returns or payment questions, contact the store that processed your order.</p>
+</template>
+
+<div id="cardFeedback" class="sr" role="status"></div><button hidden id="dock" aria-controls="builder" aria-haspopup="dialog"><span>Manifest<span class="longName"> Builder</span> ↗</span><span id="dockText"></span></button></main>
+<dialog id="help" aria-labelledby="guide-title">
+<div class="offers-head"><div class="sig" aria-hidden="true"><i></i><i></i><i></i></div><span class="micro">AminoAuditor &nbsp;//&nbsp; Guide</span><button aria-label="Close guide" onclick="this.closest('dialog').close()"><svg class="ico"><use href="#i-x"/></svg></button></div>
+<h2 id="guide-title">How prices work</h2>
+<ol><li><b>Match the package</b>Pick the vial size on the card. List is the posted price before our code, in USD. We use the amount charged for one order unit, without dividing by free vials or stacking other codes.</li>
+<li><b>Copy the code</b>Tap a code to copy it. Use the arrow next to a vendor to visit the store. Turn on first-order discounts in Filters if you qualify. Peeps &amp; Peps offers 30% off single vials on a first order and 10% on repeats. Bench Grade Peptides automatically applies 10% to first orders over $200. We check that store’s subtotal separately in the manifest.</li>
+<li><b>Compare the estimates</b>After code applies the stated discount to the posted price and rounds to the nearest cent. A dash means we lack a matching price or a confirmed discount. We rank only estimates with known rates. Open Dossier for the full list and any restrictions.</li>
+<li><b>Order from a manifest</b>Choose a size, select a vendor row and tap + Manifest. Use All to see more vendors. If the discount is unconfirmed, the manifest uses the list price. Open the builder to compare stores. Each order link copies your code and opens the product or store in a new tab. Select your size and quantity, add it to the cart, then paste the code at the store’s checkout.</li></ol>
+<p>We may earn commissions on affiliate links and codes. Catalog snapshot from Dec 20, 2026. Prices can change and code acceptance has not been tested at checkout.</p>
+</dialog>
+<dialog id="builder" aria-labelledby="builder-title">
+<div class="offers-head"><div class="sig" aria-hidden="true"><i></i><i></i><i></i></div><h2 id="builder-title">Manifest Builder</h2><span class="micro">USD</span><button aria-label="Close manifest" onclick="this.closest('dialog').close()"><svg class="ico"><use href="#i-x"/></svg></button></div>
+<div id="mfBody"></div><div id="mfLive" class="sr" role="status"></div><div id="mfError" class="mfError" role="alert"></div></dialog>
+<dialog id="offers" aria-labelledby="offer-name"><div class="offers-head"><div class="sig" aria-hidden="true"><i></i><i></i><i></i></div><span class="micro eyebrow">Specimen dossier <span aria-hidden="true">//</span> USD</span><button aria-label="Close" onclick="this.closest('dialog').close()"><svg class="ico"><use href="#i-x"/></svg></button></div><div id="offerdata"></div><div id="drawerFeedback" class="sr" role="status"></div></dialog>
+</body></html>

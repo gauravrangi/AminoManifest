@@ -1,0 +1,7 @@
+{
+  "name": "aminomanifest",
+  "compatibility_date": "2026-12-20",
+  "assets": {
+    "directory": "./AminoAuditor-Draft-10"
+  }
+}

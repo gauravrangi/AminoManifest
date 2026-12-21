@@ -72,17 +72,25 @@ function priceNote(o){
  return text?`<small class="quoteNote">${text}</small>`:'';
 }
 
-// Direct public links work in a saved file and when the preview is owner-only.
+function trackedVendor(url,slug,p){
+ const params=new URLSearchParams({v:slug,p:p?.key||'',s:p?pack(p):'',u:url});
+ const landing=new URLSearchParams(location.search);
+ for(const key of ['utm_source','utm_medium','utm_campaign']){
+  if(landing.get(key))params.set(key,landing.get(key).slice(0,200));
+ }
+ const href=location.protocol==='file:'?url:'/go?'+params;
+ return href.replaceAll('&','&amp;').replaceAll('"','&quot;');
+}
 // Keep size-specific product URLs separate from the store's general affiliate link.
 function destination(p,o,page){
  const order=page==='manifest';
  if(order && (o.product!==p.key || o.size!==pack(p) || !selectable(o)))return '';
  const url=order?(o.order_url||o.storeUrl):o.storeUrl;
  if(!url || !url.startsWith('https://'))return '';
- return url.replaceAll('&','&amp;').replaceAll('"','&quot;');
+ return trackedVendor(url,o.slug,p);
 }
 function vendorLink(p,o,page,body){
- return `<a href="${destination(p,o,page)}" target="_blank" rel="sponsored nofollow noopener" class="vendor-link" aria-label="Visit ${o.store} for ${p.name}, ${pack(p)}">${body}</a>`;
+ return `<a href="${destination(p,o,page)}" target="_blank" rel="noopener noreferrer sponsored" class="vendor-link" aria-label="Visit ${o.store} for ${p.name}, ${pack(p)}">${body}</a>`;
 }
 const star=p=>`<button class="pin" data-star="${p.i}" aria-pressed="${saved.has(p.key)}" aria-label="${saved.has(p.key)?'Unsave':'Save'} ${p.name}">${icon('mark')}</button>`,link=p=>`<button class="link" aria-controls="offers" aria-haspopup="dialog" data-open="${p.i}" aria-label="Specimen dossier and offers for ${p.name}">Dossier ${icon('right')}</button>`;
 function estimate(p,o){
@@ -211,7 +219,7 @@ const tray=$('offers');let active;
 tray.addEventListener('close',()=>{if(tray.open)return;$('drawerFeedback').replaceChildren();$('drawerFeedback').className='sr';$('offerdata').replaceChildren()});tray.addEventListener('click',e=>{if(e.target===tray&&e.clientX<tray.getBoundingClientRect().left)tray.close()});
 
 function storePage(p,o){
- return `<a class="outpost" rel="sponsored nofollow noopener" target="_blank" href="${destination(p,o,'dossier')}" aria-label="Visit ${o.store}">Visit store ${icon('right')}</a>`;
+ return `<a class="outpost" rel="noopener noreferrer sponsored" target="_blank" href="${destination(p,o,'dossier')}" aria-label="Visit ${o.store}">Visit store ${icon('right')}</a>`;
 }
 function entry(p,o,k){
  const winner=k===0&&o.est!=null;
@@ -405,7 +413,7 @@ function packageLine(line,many=false){
  ${p.packs.length>1?`<select class="mfSelect" aria-label="Package for ${p.name} ${pack(p)}" data-resize="${sku(p)}">${p.packs.map((item,j)=>`<option value="${j}" ${j===p.j?'selected':''} ${savedRow&&!canResize(savedRow,j)?'disabled':''}>${item}</option>`).join('')}</select>`:`<span class="mfFixed">${pack(p)}</span>`}
  <div class="mfQty"><button data-minus="${sku(p)}" aria-label="Decrease ${p.name} ${pack(p)}" ${qty<=1?'disabled':''}>−</button><span>${qty}</span><button data-plus="${sku(p)}" aria-label="Increase ${p.name} ${pack(p)}" ${qty>=99?'disabled':''}>+</button></div>
  <button class="mfDel" data-remove="${sku(p)}" aria-label="Remove ${p.name} ${pack(p)}">Remove</button></div>
- ${orderUrl?`<a class="mfGo" href="${orderUrl}" rel="sponsored nofollow noopener" target="_blank"
+ ${orderUrl?`<a class="mfGo" href="${orderUrl}" rel="noopener noreferrer sponsored" target="_blank"
  data-order-product="${key}" data-promo="${o.code}" data-visited="${seen}" aria-label="Copy ${o.code} and open ${p.name} ${pack(p)} at ${o.store} in a new tab">
  <span>Copy code &amp; open ${label}</span>${outIcon}</a>
  <span class="mfFeedback" role="status">${seen?'Opened in a new tab':''}</span>`:''}
@@ -684,7 +692,7 @@ function partnerListing(){
  <p>Use <strong>${v.affiliate_code}</strong> for 30% off single vials on a first order and 10% off repeat orders. Estimates exclude shipping and tax. Other promotions are excluded.</p>
  <h3>Single-vial prices</h3><p>We may earn a commission from these links or codes.</p>
  <table class="partnerRows"><thead><tr><th>Product</th><th>List</th><th>First</th><th>Repeat</th></tr></thead><tbody>${rows}</tbody></table>
- <p><a class="vendor-link" href="${v.store_url}" target="_blank" rel="sponsored nofollow noopener">Visit Peeps &amp; Peps ↗</a></p>
+ <p><a class="vendor-link" href="${trackedVendor(v.store_url,v.slug)}" target="_blank" rel="noopener noreferrer sponsored">Visit Peeps &amp; Peps ↗</a></p>
  <p>All listed compounds are for laboratory research use only, not for human or veterinary consumption. AminoAuditor makes no dosing, injection, or medical claims.</p>`;
 }
 const infoDialog=$('siteInfo');

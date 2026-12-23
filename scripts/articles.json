@@ -1,0 +1,86 @@
+[
+  {
+    "slug": "price-per-unit",
+    "title": "When a lower vial price costs more per milligram",
+    "summary": "A worked example from our GHK-Cu comparison shows how changing the package size can reverse a price ranking.",
+    "date": "2026-12-21",
+    "snapshot": "2026-12-20",
+    "author": "AminoAuditor editorial team",
+    "related": [
+      "ghk-cu",
+      "glutathione"
+    ],
+    "sections": [
+      [
+        "Compare what the label measures",
+        "A volume and a mass answer different questions. GHK-Cu has been labeled in both mL and mg in our catalog. The December 20 offers are for 50 mg and 100 mg packages. Dividing a price by mL would give a different unit and would not be a valid comparison."
+      ],
+      [
+        "Do the arithmetic in cents",
+        "In our December 20 snapshot, Arctic Lab Supply lists 50 mg at $34.99 and 100 mg at $54.99. Applying the listed 20% discount gives $27.99 and $43.99 after rounding. Divide those estimates by 50 and 100. The smaller package works out to about $0.56 per mg and the larger to about $0.44 per mg.",
+        "That is about 21% less per milligram alongside a $16 higher bill. Average unit cost and the amount paid answer different questions. Neither estimate includes shipping or tax."
+      ],
+      [
+        "Check the denominator before ranking",
+        "Check whether the price covers one vial, a kit, a blend or an offer with a free unit. Our card estimates use the posted order unit. We do not assume that a free extra vial changes the labeled mass. Shipping and sales tax stay outside the estimate."
+      ]
+    ]
+  },
+  {
+    "slug": "discount-eligibility",
+    "title": "Why a first-order discount can change the ranking",
+    "summary": "How we handle Peeps & Peps single-vial terms and the strict $200 threshold at Bench Grade Peptides.",
+    "date": "2026-12-21",
+    "snapshot": "2026-12-20",
+    "author": "AminoAuditor editorial team",
+    "related": [
+      "kpv",
+      "tb-500"
+    ],
+    "sections": [
+      [
+        "Use a repeat order as the baseline",
+        "The price cards start with returning-customer terms. First-order pricing is an explicit choice under Filters. A store can move up the list when the discount changes even if its public price stays exactly the same."
+      ],
+      [
+        "Check the order unit",
+        "In the December 20 snapshot, Peeps & Peps lists a 30% first-order discount on eligible single vials and a 10% returning discount. On a hypothetical $50 eligible item that is $35 versus $45. A multi-unit offer does not automatically qualify for the higher rate."
+      ],
+      [
+        "Check the store subtotal",
+        "The Bench Grade Peptides first-order offer requires more than $200 at that store. Exactly $200 falls short. At $201 an eligible 10% discount would reduce that subtotal to $180.90 before tax and shipping. Spending at a different vendor cannot satisfy that threshold."
+      ],
+      [
+        "Compare a complete manifest",
+        "The card estimates one package at a time. The Manifest recalculates eligibility by store, including the quantities you select. Confirm the discount at checkout. We have not tested every code in a live transaction."
+      ]
+    ]
+  },
+  {
+    "slug": "evidence-behind-a-listing",
+    "title": "What a price listing tells you about a batch",
+    "summary": "How to read the Evidence tab, distinguish a source link from a lot report and recognize missing documentation.",
+    "date": "2026-12-21",
+    "snapshot": "2026-12-20",
+    "author": "AminoAuditor editorial team",
+    "related": [
+      "ipamorelin",
+      "mots-c"
+    ],
+    "sections": [
+      [
+        "Start with the source",
+        "A vendor link identifies the store behind a listing. It can help verify the package size and posted price. It cannot establish which lot the store will ship. Our vial images are illustrations."
+      ],
+      [
+        "Read the identifiers",
+        "A certificate of analysis (COA) should identify the material, the specific lot, the reporting laboratory and the report date. Compare the identifiers on the document with those for the listed lot. A missing or mismatched identifier leaves the connection unresolved."
+      ],
+      [
+        "Keep the conclusions separate",
+        "In our December 20 catalog the offer records do not include matched lot reports. We display that gap in the Evidence tab. It describes the documents available to AminoAuditor and does not establish that a vendor has never commissioned testing.",
+        "We do not give a lower price extra weight as evidence of quality. To flag a correction, send us the listing URL and a public document link, without private order or health information."
+      ]
+    ]
+  }
+]

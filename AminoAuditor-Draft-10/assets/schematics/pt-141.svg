@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 96 96" role="img" aria-labelledby="title-07" focusable="false">
+  <title id="title-07">PT-141 — Neural paths converge on two melanocortin receptor targets.</title>
+  <defs>
+    <pattern id="g-07" patternUnits="userSpaceOnUse" width="3.6" height="3.6">
+      <circle cx="1.8" cy="1.8" r="0.69" fill="#070809"/>
+    </pattern>
+  </defs>
+  <rect x="0.5" y="0.5" width="95" height="95" fill="#F5F5F0" stroke="#070809" stroke-width="1" shape-rendering="crispEdges"/>
+  <path d="M12 17V81M8 18H88M24 17V81M8 28H88M36 17V81M8 38H88M48 17V81M8 48H88M60 17V81M8 58H88M72 17V81M8 68H88M84 17V81M8 78H88" fill="none" stroke="#E8E8E0" stroke-width="1"/>
+  <text x="7" y="13" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-weight="700" font-size="10" text-anchor="start" fill="#070809" stroke="none">07</text>
+  <rect x="24" y="7" width="12" height="5" fill="#00F0B5" stroke="none"/>
+  <path d="M40 9.5H74M6 48H9M87 48H90M19 87H61" fill="none" stroke="#BDBFB8" stroke-width="1"/>
+  <path d="M6.5 79V89H16.5M80 7H89V16M83 13H89M83 7V13M67 85V89M72 85V89M77 85V89M82 83V89M87 85V89" fill="none" stroke="#070809" stroke-width="1.15"/>
+  <g stroke-linecap="butt" stroke-linejoin="miter">
+    <rect x="46" y="24" width="30" height="50" fill="url(#g-07)" stroke="none"/>
+    <rect x="49" y="27" width="24" height="44" fill="#F5F5F0" stroke="none"/>
+    <path d="M12 48H44M17 24H26L36 34V62L26 72H17M17 36H24L36 48L24 60H17M36 48L53 31H64M36 48L53 65H64" fill="none" stroke="#070809" stroke-width="1.45"/>
+    <circle cx="17" cy="24" r="3.2" fill="#F5F5F0" stroke="#070809" stroke-width="1.4"/>
+    <circle cx="17" cy="36" r="3.2" fill="#F5F5F0" stroke="#070809" stroke-width="1.4"/>
+    <circle cx="12" cy="48" r="3.2" fill="#F5F5F0" stroke="#070809" stroke-width="1.4"/>
+    <circle cx="17" cy="60" r="3.2" fill="#F5F5F0" stroke="#070809" stroke-width="1.4"/>
+    <circle cx="17" cy="72" r="3.2" fill="#F5F5F0" stroke="#070809" stroke-width="1.4"/>
+    <circle cx="36" cy="48" r="4.7" fill="#00F0B5" stroke="#070809" stroke-width="1.4"/>
+    <circle cx="36" cy="48" r="1.5" fill="#070809" stroke="none"/>
+    <circle cx="65" cy="31" r="12.5" fill="#F5F5F0" stroke="#070809" stroke-width="1.4"/>
+    <circle cx="65" cy="31" r="8.7" fill="#00F0B5" stroke="none"/>
+    <path d="M49 31h7M74 31h7M65 15.5v6M65 40.5v6" fill="none" stroke="#070809" stroke-width="1.3"/>
+    <text x="65" y="33.7" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-weight="700" font-size="9.5" text-anchor="middle" fill="#070809" stroke="none">3</text>
+    <circle cx="65" cy="65" r="12.5" fill="#F5F5F0" stroke="#070809" stroke-width="1.4"/>
+    <circle cx="65" cy="65" r="8.7" fill="#00F0B5" stroke="none"/>
+    <path d="M49 65h7M74 65h7M65 49.5v6M65 74.5v6" fill="none" stroke="#070809" stroke-width="1.3"/>
+    <text x="65" y="67.7" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-weight="700" font-size="9.5" text-anchor="middle" fill="#070809" stroke="none">4</text>
+  </g>
+</svg>

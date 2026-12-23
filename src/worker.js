@@ -48,9 +48,41 @@ const trim = (s, n) => (s || '').trim().slice(0, n);
 function referrer(request) {
   try {
     const url = new URL(request.headers.get('Referer'));
-    if (['http:', 'https:'].includes(url.protocol)) return trim(url.origin + url.pathname, 1024);
+    if (['http:', 'https:'].includes(url.protocol)) return trim(url.origin, 255);
   } catch { /* noreferrer links usually omit the header. */ }
   return '';
+}
+
+function optedIn(request) {
+  return request.headers.get('Sec-GPC') !== '1' &&
+    /(?:^|;\s*)aa_measure=on(?:;|$)/.test(request.headers.get('Cookie') || '');
+}
+function campaignLabel(value) {
+  return /^[a-z0-9][a-z0-9_-]{0,47}$/i.test(value || '') ? value.toLowerCase() : '';
+}
+// Only a partner-confirmed parameter may receive a new reference. Never replace referral codes.
+function subIdParam(env, vendor, target) {
+  let key;
+  try {
+    const mapping=typeof env.PARTNER_SUBIDS==='string' ? JSON.parse(env.PARTNER_SUBIDS) : env.PARTNER_SUBIDS;
+    key=mapping?.[vendor];
+  } catch { return ''; }
+  if (typeof key!=='string' || !/^(?:sub_?id[1-5]?|click_?id|aff_sub[1-5]?|sid)$/i.test(key)) return '';
+  return [...target.searchParams.keys()].some(k=>k.toLowerCase()===key.toLowerCase()) ? '' : key;
+}
+const eventNames = new Set(['page_view','article_read','catalog_search','dossier_open','manifest_add','code_copy']);
+async function activity(request,env,ctx) {
+  if(request.method!=='POST')return wrongMethod('POST');
+  if(request.headers.get('Origin')!==new URL(request.url).origin || !optedIn(request)) return reply(null,403);
+  const action=await readBody(request,40);
+  if(!eventNames.has(action))return reply(null,400);
+  if (env.ACTION_LIMIT && !(await env.ACTION_LIMIT.limit({key:request.headers.get('CF-Connecting-IP')||'unknown'})).success)
+    return reply(null,429);
+  const day=new Date().toISOString().slice(0,10);
+  ctx.waitUntil(env.DB.prepare(`INSERT INTO daily_actions(day,action) VALUES (?,?)
+    ON CONFLICT(day,action) DO UPDATE SET total=total+1`).bind(day,action).run()
+    .catch(()=>console.error({event:'activity_write_failed'})));
+  return reply(null,204);
 }
 
 function redirect(request, env, ctx, query) {
@@ -66,16 +98,25 @@ function redirect(request, env, ctx, query) {
       partnerKeys.get(normalize(query.get('v'))) !== vendor || query.getAll('v').length !== 1) return invalid();
   const device = /Mobile|Android|iPhone|iPad|iPod|IEMobile|Silk|Tablet/i.test(request.headers.get('User-Agent')) ||
     request.headers.get('Sec-CH-UA-Mobile') === '?1' ? 'mobile' : 'desktop';
+  const consent=optedIn(request);
+  const param=consent && subIdParam(env,vendor,target);
+  const ref=param ? crypto.randomUUID() : '';
   const params = [
-    new Date().toISOString(), vendor, trim(query.get('p'), 120), trim(query.get('s'), 60),
-    target.href, referrer(request), ...['utm_source','utm_medium','utm_campaign'].map(k => trim(query.get(k), 200)),
-    trim(request.cf?.country, 2), device
+    new Date().toISOString(), vendor,
+    consent ? trim(query.get('p'),120) : '', consent ? trim(query.get('s'),60) : '',
+    target.origin+(consent?target.pathname:''), consent ? referrer(request) : '',
+    ...['utm_source','utm_medium','utm_campaign'].map(k => consent ? campaignLabel(query.get(k)) : ''),
+    consent ? trim(request.cf?.country,2) : '', device
   ];
-  // Keep even binding/preparation failures off the buyer's redirect path.
-  ctx.waitUntil(Promise.resolve().then(() => env.DB.prepare(
-    `INSERT INTO clicks (created_at,vendor,peptide,size,target_url,referrer,utm_source,
-      utm_medium,utm_campaign,country,device_type) VALUES (?,?,?,?,?,?,?,?,?,?,?)`
-  ).bind(...params).run()).catch(() => console.error({ event: 'click_write_failed', vendor })));
+  if(ref)target.searchParams.set(param,ref);
+  ctx.waitUntil(Promise.resolve().then(() => {
+    const save=env.DB.prepare(`INSERT INTO clicks (created_at,vendor,peptide,size,target_url,referrer,utm_source,
+      utm_medium,utm_campaign,country,device_type) VALUES (?,?,?,?,?,?,?,?,?,?,?)`).bind(...params);
+    if(!ref)return save.run();
+    // Both statements run on the same connection in one D1 transaction.
+    return env.DB.batch([save,env.DB.prepare(
+      'INSERT INTO click_refs(click_id,ref) VALUES (last_insert_rowid(),?)').bind(ref)]);
+  }).catch(() => console.error({ event: 'click_write_failed', vendor })));
   return reply(null, 302, { Location: target.href, 'Referrer-Policy': 'no-referrer' });
 }
 
@@ -170,14 +211,22 @@ const statuses = new Map([
   ['pending','pending'], ['unpaid','pending'], ['approved','approved'], ['confirmed','approved'], ['paid','paid']
 ]);
 function saleStatement(db, data, source) {
+  const ref=field(data.click_ref,'click reference',64).toLowerCase();
+  if (ref && !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(ref))
+    throw new InputError('Use an AminoAuditor click reference or leave it unmapped.');
   const status = statuses.get((field(data.status,'status',24) || 'pending').toLowerCase());
   if (!status) throw new InputError('Unknown status. Import pending, approved or paid orders only.');
-  return db.prepare(`INSERT INTO conversions
+  const sale=db.prepare(`INSERT INTO conversions
     (created_at,vendor,peptide,order_ref,order_total_usd,commission_usd,status,source,notes)
     VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(vendor,order_ref) DO NOTHING`)
     .bind(timestamp(data.created_at), vendorKey(data.vendor), field(data.peptide,'peptide',120),
       field(data.order_ref,'order reference',180,true), usd(data.order_total_usd,'order total'),
       usd(data.commission_usd,'commission'), status, source, field(data.notes,'notes',1500));
+  if (!ref) return [sale];
+  // Skip the reference too on duplicate sale imports. Match the vendor again at reporting time.
+  return [sale,db.prepare(`INSERT INTO sale_refs (vendor,order_ref,ref)
+    SELECT ?,?,? WHERE changes()=1`).bind(vendorKey(data.vendor),field(data.order_ref,'order reference',180,true),ref)];
+
 }
 function payoutStatement(db, data) {
   const method = methods.find(m => normalize(m) === normalize(data.method));
@@ -192,6 +241,7 @@ function payoutStatement(db, data) {
 const columns = {
   vendor: ['vendor','vendorname','store','merchant','merchantname','brand','program'],
   peptide: ['peptide','product','productname','item','itemname','sku'],
+  click_ref: ['clickref','aaclickref','aaid','subid','affsub'],
   order_ref: ['orderref','orderid','ordernumber','order','reference','transactionid','conversionid','referralid'],
   order_total_usd: ['ordertotalusd','ordertotal','orderamount','grosssales','ordersubtotal','saleamount','orderprice','revenue','total'],
   commission_usd: ['commissionusd','commission','commissionamount','affiliatecommission','earnings','referralamount','payoutamount'],
@@ -239,7 +289,10 @@ async function importCSV(db, data, preview) {
   const fields = Object.keys(columns);
   const mapping = {};
   for (const key of fields) {
-    const index = data.mapping?.[key] ?? headers.findIndex(h => columns[key].includes(normalize(h)));
+    let index = data.mapping?.[key] ?? headers.findIndex(h => columns[key].includes(normalize(h)));
+    // Some platforms use SubID for unrelated values. Never import those by default.
+    if (key==='click_ref' && index>=0 && data.mapping?.[key]==null &&
+      rows.some(row => row[index] && !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(row[index]))) index=-1;
     if (!Number.isInteger(index) || index < -1 || index >= headers.length) throw new InputError('Invalid column for ' + key);
     mapping[key] = index;
   }
@@ -255,8 +308,9 @@ async function importCSV(db, data, preview) {
       throw e;
     }
   });
-  const results = await db.batch(statements);
-  const inserted = results.reduce((total, r) => total + r.meta.changes, 0);
+  const results = await db.batch(statements.flat());
+  let inserted=0, index=0;
+  for (const group of statements) { inserted+=results[index].meta.changes; index+=group.length; }
   return json({ inserted, duplicates: rows.length - inserted });
 }
 
@@ -277,13 +331,26 @@ async function metrics(db, period) {
   const series = (table, fields, group) => db.prepare(
     `SELECT ${fields} FROM ${table} WHERE created_at BETWEEN ? AND ? GROUP BY ${group}`
   ).bind(from,to);
-  const [clicks, sales, payouts, products, daily] = (await db.batch([
+  const [clicks, sales, payouts, products, daily, campaigns, actions] = (await db.batch([
     series('clicks','vendor, COUNT(*) AS clicks','vendor'),
     series('conversions',`vendor, status, COUNT(*) AS sales, ${cents('commission_usd')} AS commission`,'vendor,status'),
     series('payouts',`vendor, ${cents('amount_usd')} AS paid`,'vendor'),
     db.prepare(`SELECT peptide,size,count(*) AS clicks FROM clicks WHERE created_at BETWEEN ? AND ?
       GROUP BY peptide,size ORDER BY clicks DESC,peptide,size LIMIT 100`).bind(from,to),
-    series('clicks','substr(created_at,1,10) AS day, count(*) AS clicks','day ORDER BY day')
+    series('clicks','substr(created_at,1,10) AS day, count(*) AS clicks','day ORDER BY day'),
+    // Cohort by click date. Count a click once even if the vendor reports multiple orders.
+    db.prepare(`SELECT c.utm_source,c.utm_medium,c.utm_campaign,COUNT(DISTINCT c.id) AS clicks,
+      COUNT(o.id) AS sales, SUM(CASE WHEN o.status IN ('approved','paid')
+      THEN CAST(ROUND(o.commission_usd*100) AS INTEGER) ELSE 0 END) AS confirmed_cents
+      FROM clicks c LEFT JOIN click_refs r ON c.id=r.click_id
+      LEFT JOIN sale_refs s ON s.ref=r.ref AND s.vendor=c.vendor
+      LEFT JOIN conversions o ON o.order_ref=s.order_ref AND o.vendor=s.vendor
+        AND substr(o.created_at,1,10)>=substr(c.created_at,1,10) AND o.created_at<=?
+      WHERE c.created_at BETWEEN ? AND ?
+      GROUP BY c.utm_source,c.utm_medium,c.utm_campaign
+      ORDER BY clicks DESC,c.utm_source,c.utm_campaign LIMIT 100`).bind(to,from,to),
+    db.prepare(`SELECT action,SUM(total) AS total FROM daily_actions
+      WHERE day BETWEEN ? AND ? GROUP BY action ORDER BY total DESC`).bind(from.slice(0,10),to.slice(0,10))
   ])).map(r => r.results);
   const empty = () => ({clicks:0, sales:0, commission:0, paid:0, pending:0, approved:0, marked_paid:0});
   const vendors = new Map();
@@ -315,14 +382,14 @@ async function metrics(db, period) {
     return { vendor, name: partners.find(p => p[1] === vendor)?.[2] || vendor, ...summarize(v) };
   });
   return json({
-    ...period, totals:{...summarize(totals),outstanding:outstanding/100}, vendors:leaderboard,
+    ...period, totals:{...summarize(totals),outstanding:outstanding/100}, vendors:leaderboard, campaigns, actions,
     products:products.map(row => ({...row, share_pct:ratio(row.clicks*100,totals.clicks)})), daily
   });
 }
 
 const exportColumns = {
-  clicks: 'id,created_at,vendor,peptide,size,target_url,referrer,utm_source,utm_medium,utm_campaign,country,device_type',
-  conversions: 'id,created_at,vendor,peptide,order_ref,order_total_usd,commission_usd,status,source,notes'
+  clicks: 'id,created_at,vendor,peptide,size,target_url,referrer,utm_source,utm_medium,utm_campaign,country,device_type,click_ref',
+  conversions: 'id,created_at,vendor,peptide,order_ref,order_total_usd,commission_usd,status,source,notes,click_ref'
 };
 function csvCell(value) {
   let s = String(value ?? '');
@@ -332,7 +399,9 @@ function csvCell(value) {
 async function exportCSV(db, table, { from, to, range }) {
   const header = exportColumns[table], keys = header.split(',');
   const { last } = await db.prepare(`SELECT MAX(id) AS last FROM ${table}`).first();
-  const page = db.prepare(`SELECT ${header} FROM ${table} WHERE id > ? AND id <= ?
+  const refColumn=table==='clicks' ? '(SELECT ref FROM click_refs WHERE click_id=clicks.id)' :
+    '(SELECT ref FROM sale_refs WHERE vendor=conversions.vendor AND order_ref=conversions.order_ref)';
+  const page = db.prepare(`SELECT ${header.replace('click_ref',refColumn+' AS click_ref')} FROM ${table} WHERE id > ? AND id <= ?
     AND created_at BETWEEN ? AND ? ORDER BY id LIMIT 500`);
   let cursor = 0;
   const stream = new ReadableStream({
@@ -369,8 +438,8 @@ async function api(request, db, url, bearer) {
     if (!data || typeof data !== 'object' || Array.isArray(data)) throw new InputError('Expected an object.');
   } else throw new InputError('Unsupported content type.',415);
   if (upload) return importCSV(db,data,path.endsWith('/preview'));
-  const result = await (path === '/payouts' ? payoutStatement(db,data) :
-    saleStatement(db,data,bearer ? 'api' : 'manual')).run();
+  const result = path === '/payouts' ? await payoutStatement(db,data).run() :
+    (await db.batch(saleStatement(db,data,bearer ? 'api' : 'manual')))[0];
   if (!result.meta.changes) return json({error:'This vendor reference has already been logged.'},409);
   return json({id:result.meta.last_row_id},201);
 }
@@ -407,6 +476,7 @@ export default {
     const path = url.pathname;
     const isAPI = path === '/api/admin' || path.startsWith('/api/admin/');
     try {
+      if (path === '/activity') return await activity(request,env,ctx);
       if (path === '/go') return redirect(request,env,ctx,url.searchParams);
       if (isAPI || path === '/admin' || path.startsWith('/admin/')) return await admin(request,env,url,isAPI);
       return env.ASSETS.fetch(request);
@@ -570,6 +640,15 @@ function dashboard() {
       <div class="scroll"><table aria-label="Vendor leaderboard"><thead><tr id="fields"></tr></thead><tbody id="vendors"></tbody></table></div>
       <p id="ledger" class="foot"></p>
     </section>
+    <section class="panel board">
+      <div class="panel-head"><h2>Campaigns</h2><span class="tag">By click date</span></div>
+      <div class="scroll"><table aria-label="Campaigns"><thead><tr><th>Source</th><th>Medium</th><th>Campaign</th><th>Clicks</th><th>Matched sales</th><th>Approved + paid</th></tr></thead><tbody id="campaigns"></tbody></table></div>
+      <p class="foot">Top 100 combinations. Sales require a returned click reference from the same vendor. Later orders are credited to the original click date. Zero matches can mean the partner does not support attribution.</p>
+    </section>
+    <section class="panel board">
+      <div class="panel-head"><h2>Site activity</h2><span class="tag">Opted-in visits only</span></div>
+      <div class="scroll"><table aria-label="Site activity"><thead><tr><th>Action</th><th>Total</th></tr></thead><tbody id="actions"></tbody></table></div>
+    </section>
     <p class="foot">UTC · USD · Commission includes all logged sales. Balance is commission minus payments in this period. Pending payout sums positive vendor balances. Use All time for the outstanding balance. Record each payment once under Log payout, even for sales marked paid.</p>
   </main>
   ${entryDialog('conversions','Log sale',`
@@ -577,6 +656,7 @@ function dashboard() {
     <label>Order date (UTC)<input type="date" name="created_at" required></label>
     ${moneyInput('Order total','order_total_usd')}${moneyInput('Commission','commission_usd')}
     <label>Peptide (optional)<input name="peptide" maxlength="120"></label>
+    <label>Click reference (optional)<input name="click_ref" maxlength="36"></label>
     <label>Order status<select name="status"><option value="pending">Pending</option><option value="approved">Approved</option><option value="paid">Paid</option></select></label>`)}
   ${entryDialog('payouts','Log payout',`
     ${moneyInput('Amount','amount_usd','0.01')}<label>Received (UTC)<input type="date" name="created_at" required></label>
@@ -714,6 +794,9 @@ async function load(next) {
       item.textContent=labels[i];item.classList.toggle('long',labels[i].length>10);
     });
     vendors=data.vendors;board();
+    table('campaigns',data.campaigns.map(row=>[row.utm_source||'Unassigned',row.utm_medium||'—',row.utm_campaign||'—',
+      count(row.clicks),count(row.sales),usd(row.confirmed_cents/100)]),6,'No redirects yet.');
+    table('actions',data.actions.map(row=>[row.action.replaceAll('_',' '),count(row.total)]),2,'No optional activity recorded.');
     table('products',data.products.map(p=>[productName(p.peptide),p.size||'—',count(p.clicks),pct(p.share_pct)]),4,'No clicks in this period.');
     el('ledger').textContent='By order status   /   Pending '+usd(t.pending)+'   ·   Approved '+usd(t.approved)+'   ·   Marked paid '+usd(t.marked_paid);
     chartData=data; chart(data);

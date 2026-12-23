@@ -1,23 +1,12 @@
 # AminoAuditor affiliate tracking
 
-This build targets `gauravrangi/AminoManifest` at `e667a3eb7b492ce64f616c5789ae6540e8e9ded1`. The Worker remains `aminomanifest`. Keep the public directory at `AminoAuditor-Draft-10`. The Worker, database schema, tests, guide and secrets belong outside that directory.
+**Upgrading the live site?** Follow [LAUNCH.md](LAUNCH.md) first. Reuse the existing D1 binding, database and admin secret. The original initial setup instructions below are for a new installation only.
+
+This build targets the AminoManifest repository. The Worker remains `aminomanifest`. Keep the public directory at `AminoAuditor-Draft-10`. The Worker, schema, scripts, tests and secrets belong outside that directory.
 
 ## 1. Prepare the project
 
-Use Bash, Git Bash or macOS Terminal with Git, Node.js 24 and npm. Choose one route.
-
-**GitHub checkout.** Save `AminoAuditor-Worker.patch` in the current directory, then run the following commands to start from a clean checkout. This is the entire change. The smaller `app.js.diff` is only for reviewing the frontend edit.
-
-```bash
-git clone https://github.com/gauravrangi/AminoManifest.git AminoAuditor-tracking
-cd AminoAuditor-tracking
-git switch -c affiliate-tracking
-git apply --check ../AminoAuditor-Worker.patch && git apply ../AminoAuditor-Worker.patch
-```
-
-If using an existing clean checkout, start at `git switch` with the patch in the parent directory. Stop if the check fails. If the project has moved on, reconcile the differences before proceeding.
-
-**Standalone ZIP.** Extract `AminoAuditor-Worker.zip` and open a terminal in the directory containing `wrangler.jsonc`. The ZIP already includes the patch changes. Skip the Git commands above and use the direct deploy option in step 4.
+Use Node.js 24 and npm from the repository root. The site is already included in this build.
 
 ## 2. Check locally
 
@@ -91,7 +80,7 @@ Keep `ADMIN_TOKEN` out of Git, config files, browser code, CI logs and URLs. The
 **GitHub with Cloudflare Workers Builds.** Run this in the checkout only after checking the account, schema and secret. Review the staged files. The last push targets the production branch and can trigger the live build immediately.
 
 ```bash
-git add .gitignore wrangler.jsonc schema.sql src/worker.js tests/affiliate.test.mjs AFFILIATES.md AminoAuditor-Draft-10/assets/app.js
+git add .gitignore wrangler.jsonc schema.sql src tests AFFILIATES.md LAUNCH.md scripts AminoAuditor-Draft-10
 git diff --cached --check
 git diff --cached --stat
 git commit -m "Add private affiliate dashboard and tracked vendor redirects"
@@ -144,6 +133,6 @@ vng-labs,ghk-cu,example-101,100.00,15.00,approved,2026-12-01
 
 The period is based on UTC calendar dates. Conversion rate equals logged orders divided by clicks. EPC equals all logged commissions divided by clicks. Both are zero without clicks. A sale marked paid is a status update in the source report. Enter actual payouts once in the separate payout ledger. Vendor balance equals all recorded commission minus payouts received in the period. Pending payout sums positive balances so a credit from one vendor does not offset another. Use All time for outstanding balances.
 
-The tracker records vendor, product, size, affiliate destination, UTC timestamp, UTM fields, country, device category and the referring origin and path when available. Links use `noreferrer`, so the referring field can be empty. No raw IP or full user agent is stored in D1. Click writes are best effort. A database failure will not block the redirect. Review the site's privacy disclosure and choose a retention period before launch. The build leaves public content and styling intact.
+The tracker retains the redirect time, store, destination origin and broad device class. Opt-in enables package, destination path, origin-only referrer, campaign labels, country and partner attribution. Links use `noreferrer`. See [the rollout and privacy notes](LAUNCH.md) for the new tables and optional endpoints.
 
 See [Workers static assets](https://developers.cloudflare.com/workers/static-assets/binding/), [Wrangler D1](https://developers.cloudflare.com/workers/wrangler/commands/d1/), [Worker secrets](https://developers.cloudflare.com/workers/wrangler/commands/workers/#secret-put).

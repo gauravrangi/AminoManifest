@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 96 96" role="img" aria-labelledby="title-08" focusable="false">
+  <title id="title-08">Selank — A conceptual signal attenuator reduces waveform amplitude.</title>
+  <defs>
+    <pattern id="g-08" patternUnits="userSpaceOnUse" width="3.6" height="3.6">
+      <circle cx="1.8" cy="1.8" r="0.69" fill="#070809"/>
+    </pattern>
+  </defs>
+  <rect x="0.5" y="0.5" width="95" height="95" fill="#F5F5F0" stroke="#070809" stroke-width="1" shape-rendering="crispEdges"/>
+  <path d="M12 17V81M8 18H88M24 17V81M8 28H88M36 17V81M8 38H88M48 17V81M8 48H88M60 17V81M8 58H88M72 17V81M8 68H88M84 17V81M8 78H88" fill="none" stroke="#E8E8E0" stroke-width="1"/>
+  <text x="7" y="13" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-weight="700" font-size="10" text-anchor="start" fill="#070809" stroke="none">08</text>
+  <rect x="24" y="7" width="12" height="5" fill="#FF5733" stroke="none"/>
+  <path d="M40 9.5H74M6 48H9M87 48H90M19 87H61" fill="none" stroke="#BDBFB8" stroke-width="1"/>
+  <path d="M6.5 79V89H16.5M80 7H89V16M83 13H89M83 7V13M67 85V89M72 85V89M77 85V89M82 83V89M87 85V89" fill="none" stroke="#070809" stroke-width="1.15"/>
+  <g stroke-linecap="butt" stroke-linejoin="miter">
+    <rect x="45" y="57" width="9" height="19" fill="url(#g-08)" stroke="none"/>
+    <path d="M9 49H86M12 23H38M12 75H38M58 31H84M58 67H84" fill="none" stroke="#BDBFB8" stroke-width="1.2"/>
+    <path d="M10 49H13L15 35L18 65L21 27L24 69L27 38L30 59L33 25L36 71L39 34L42 49H47M53 49H55L58 40L61 55L64 45L67 51L70 49H86" fill="none" stroke="#070809" stroke-width="1.5"/>
+    <rect x="45" y="21" width="9" height="56" fill="#FF5733" stroke="#070809" stroke-width="1.5"/>
+    <rect x="46" y="61" width="7" height="15" fill="url(#g-08)" stroke="none"/>
+    <path d="M42 21H57M42 77H57M46 39H50M46 44H50M46 49H53M46 54H50M46 59H50" fill="none" stroke="#070809" stroke-width="1.3"/>
+    <circle cx="82" cy="49" r="3" fill="#FF5733" stroke="#070809" stroke-width="1.4"/>
+    <path d="M61 27H78M61 71H78" fill="none" stroke="#070809" stroke-width="1.2"/>
+    <path transform="translate(82 27) rotate(0) scale(0.75)" d="M0 0L-6 -3.4V3.4Z" fill="#070809"/>
+    <path transform="translate(82 71) rotate(0) scale(0.75)" d="M0 0L-6 -3.4V3.4Z" fill="#070809"/>
+  </g>
+</svg>

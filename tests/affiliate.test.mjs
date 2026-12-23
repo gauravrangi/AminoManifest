@@ -36,6 +36,9 @@ before(async()=>{
     cpSync(path, join(dir,path), {recursive:true});
   }
   writeFileSync(join(dir,'.dev.vars'),'ADMIN_TOKEN='+token+'\n',{mode:0o600});
+  const cfg=JSON.parse(file('wrangler.jsonc'));
+  cfg.vars={PARTNER_SUBIDS:{'vng-labs':'subid'}};
+  writeFileSync(join(dir,'wrangler.jsonc'),JSON.stringify(cfg));
   for (let i=0; i<2; i++) run('d1','execute','DB','--local','--file=schema.sql');
   const port = await freePort();
   origin='http://127.0.0.1:'+port;
@@ -68,7 +71,7 @@ test('static files and the complete offer matrix preserve vendor destinations an
   const {vendors,offersBySize,destination}=runInNewContext(catalog+'\n'+code+
     '\n;({vendors,offersBySize,destination})',{
       pack:p=>p.size,selectable:o=>o.state==='listed',URLSearchParams,
-      location:{protocol:'https:',search:'?utm_source=qa%20test&utm_medium=email&utm_campaign=A%26B&keep=private'}
+      aaMeasure:{campaign:()=> new URLSearchParams('utm_source=qa_test&utm_medium=email&utm_campaign=a-b')},location:{protocol:'https:',search:'?utm_source=qa%20test&utm_medium=email&utm_campaign=A%26B&keep=private'}
     });
   for (const q of offersBySize){
     const v=vendors.find(v=>v.id===q.vendor);
@@ -81,7 +84,7 @@ test('static files and the complete offer matrix preserve vendor destinations an
       assert.equal(url.pathname,'/go');
       const params=Object.fromEntries(url.searchParams);
       assert.deepEqual(params,{v:v.slug,p:q.product,s:q.size,u:page==='manifest'?(q.order_url||v.store_url):v.store_url,
-        utm_source:'qa test',utm_medium:'email',utm_campaign:'A&B'});
+        utm_source:'qa_test',utm_medium:'email',utm_campaign:'a-b'});
     }
   }
   assert.equal((app.match(/rel="noopener noreferrer sponsored"/g)||[]).length,4);
@@ -135,9 +138,9 @@ test('all 19 domains and www variants log one event and retain attribution',asyn
     ['ignite-peptides','ignitepeptides.com'],['nura-peptide','nurapeptide.com'],['peptriva','peptriva.com'],['biolinx-labs','biolinxlabs.com']
   ];
   for (const [v,host] of inputs) for (const sub of ['','www.']){
-    const target='https://'+sub+host+'/item/?ref=A%26B&size=5#details';
+    const target='https://'+sub+host+'/item/?ref=A%26B&size=5&subid=already-set#details';
     const r=await get(go(v,target,{p:'spec',s:'5 mg',utm_source:'test',utm_medium:'email',utm_campaign:'QA'}),
-      {'User-Agent':'Test Mobile',Referer:'https://example.org/page?secret=private'});
+      {Cookie:'aa_measure=on','User-Agent':'Test Mobile',Referer:'https://example.org/page?secret=private'});
     assert.equal(r.status,302);
     assert.equal(r.headers.get('location'),target);
     assert.equal(r.headers.get('x-robots-tag'),'noindex, nofollow');
@@ -149,7 +152,7 @@ test('all 19 domains and www variants log one event and retain attribution',asyn
   assert.equal(m.products[0].share_pct,100);
   assert.equal(m.daily.reduce((n,v)=>n+v.clicks,0),38);
   const csv=await (await get('/api/admin/clicks.csv?range=all',bearer)).text();
-  assert.match(csv,/"https:\/\/example.org\/page","test","email","QA"/);
+  assert.match(csv,/"https:\/\/example.org","test","email","qa"/);
   assert.match(csv,/"mobile"/);
   assert.doesNotMatch(csv,/secret=private/);
 });
@@ -200,4 +203,138 @@ test('vendor credits stay separate and a 500-row import streams across CSV pages
   const out=await (await get('/api/admin/conversions.csv?range=all',bearer)).text();
   assert.equal((out.match(/"B-\d+"/g)||[]).length,500);
   assert.equal((await metrics()).totals.commission,67.59);
+});
+
+test('site events need consent, a recognized name and a matching origin',async()=>{
+  const postEvent=(event,headers)=>get('/activity',headers,{method:'POST',body:event});
+  const headers={Origin:origin,Cookie:'aa_measure=on'};
+  assert.equal((await postEvent('page_view',{Origin:origin})).status,403);
+  assert.equal((await postEvent('page_view',{...headers,'Sec-GPC':'1'})).status,403);
+  assert.equal((await postEvent('page_view',{...headers,Origin:'https://example.com'})).status,403);
+  assert.equal((await postEvent('query=private',headers)).status,400);
+  for(const event of ['page_view','code_copy','code_copy'])assert.equal((await postEvent(event,headers)).status,204);
+  for(let i=0;i<40 && (await metrics()).actions[0]?.total!==2;i++)await wait(50);
+  assert.deepEqual((await metrics()).actions,[{action:'code_copy',total:2},{action:'page_view',total:1}]);
+});
+test('optional partner pilot, consent, campaign matching, CSV, mismatches and replay',async()=>{
+  const path=go('vng-labs','https://vnglabs.com/?ref=AUDIT',{utm_campaign:'Launch_1',utm_source:'journal',utm_medium:'email',p:'kpv'});
+  const cookie={Cookie:'aa_measure=on'};
+  for(const headers of [{},{Cookie:'aa_measure=off'},{...cookie,'Sec-GPC':'1'}]){
+    assert.equal((await get(path,headers)).headers.get('location'),'https://vnglabs.com/?ref=AUDIT');
+  }
+  const redirect=await get(path,cookie);
+  const dest=new URL(redirect.headers.get('location'));
+  const click_ref=dest.searchParams.get('subid');
+  assert.equal(dest.searchParams.get('ref'),'AUDIT');
+  assert.match(click_ref,/^[0-9a-f-]{36}$/);
+  const sale={vendor:'vng-labs',order_ref:'AA-77',order_total_usd:90,commission_usd:15,status:'approved',click_ref};
+  assert.equal((await post('conversions',{...sale,click_ref:'not-an-id'})).status,400);
+  assert.equal((await post('conversions',sale)).status,201);
+  assert.equal((await post('conversions',{...sale,click_ref:crypto.randomUUID()})).status,409);
+  assert.equal((await post('conversions',{...sale,vendor:'zova-labs'})).status,201);
+  const csv='vendor,order_ref,order_total_usd,commission_usd,status,subid\nvng-labs,AA-78,50,9,paid,'+click_ref+'\nvng-labs,AA-79,50,5,pending,'+click_ref;
+  assert.deepEqual(await (await post('import',{csv})).json(),{inserted:2,duplicates:0});
+  assert.deepEqual(await (await post('import',{csv})).json(),{inserted:0,duplicates:2});
+  const campaigns=()=>metrics().then(m=>m.campaigns.find(r=>r.utm_campaign==='launch_1'));
+  for(let i=0;i<20 && !(await campaigns());i++)await wait(50);
+  assert.deepEqual(await campaigns(),{utm_campaign:'launch_1',utm_source:'journal',utm_medium:'email',clicks:1,sales:3,confirmed_cents:2400});
+  for(const name of ['clicks','conversions']){
+    const csvText=await (await get('/api/admin/'+name+'.csv?range=all',bearer)).text();
+    assert(csvText.includes(click_ref));assert(csvText.includes('click_ref'));
+    if(name==='clicks')assert.equal(csvText.split('\n').filter(line=>line.includes('"kpv"')).length,1);
+  }
+});
+test('generated sitemap and all catalog pages resolve as canonical HTML',async()=>{
+  const xml=await (await get('/sitemap.xml')).text();
+  const urls=[...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
+  assert.equal(new Set(urls).size,urls.length);
+  assert.equal(urls.filter(url=>url.includes('/peptides/')).length,20);
+  assert.equal(urls.filter(url=>url.includes('/vendors/')).length,16);
+  for(const canonical of urls){
+    const path=new URL(canonical).pathname;
+    const res=await get(path);
+    assert.equal(res.status,200,path);
+    const html=await res.text();
+    assert(html.includes('rel="canonical" href="'+canonical+'"'),path);
+    assert.equal((html.match(/<h1\b/g)||[]).length,1);
+    assert(!html.includes('undefined'));
+    assert(!path.startsWith('/admin')&&!path.startsWith('/go'));
+  }
+  assert.match(await (await get('/robots.txt')).text(),/Sitemap: https:\/\/aminoauditor.com\/sitemap.xml/);
+  assert.match(await (await get('/feed.xml')).text(),/<item>/);
+  assert.equal((await get('/peptides/missing/')).status,404);
+});
+test('the directory, product summaries and research sources correspond to each catalog ID',async()=>{
+  const {entries,references}=JSON.parse(file('scripts/compounds.json'));
+  const {products}=runInNewContext(file('AminoAuditor-Draft-10/assets/catalog.js')+'\n;({products})');
+  const index=await (await get('/peptides/')).text();
+  const home=await (await get('/')).text();
+  const notes=JSON.parse(home.match(/id="aa-notes">([^<]+)<\/script>/)[1]);
+  const links=[...index.matchAll(/<li><a href="(\/peptides\/[^"]+\/)">([\s\S]*?)<\/a><\/li>/g)];
+  assert.equal(links.length,products.length);
+  for(const [i,p] of products.entries()){
+    const [,path,row]=links[i];
+    assert.equal(path,'/peptides/'+p.key+'/');
+    const thumbnail='/assets/schematics/'+p.key+'.svg';
+    assert(row.includes('src="'+thumbnail+'"'));
+    assert(row.indexOf('<img')<row.indexOf('<strong>'));
+    const image=await get(thumbnail);
+    assert.equal(image.status,200);
+    assert.match(image.headers.get('content-type'),/^image\/svg\+xml/);
+    const graphic=await image.text();
+    assert.equal(graphic,file('AminoAuditor-Draft-10'+thumbnail));
+    assert(graphic.includes('<title id="title-'+p.num+'">'+p.name.split(' (Bremelanotide)')[0]+' —'));
+    assert.match(graphic,/viewBox="0 0 96 96"/);
+    assert.doesNotMatch(graphic,/<(?:script|foreignObject|image|use)\b|\s(?:href|on\w+)=/i);
+    const html=await (await get(path)).text();
+    const {summary,detail,refs}=entries[p.key];
+    const escaped=text=>text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+    assert.equal(notes[p.key],summary);
+    assert(row.includes(escaped(summary)) && html.includes(escaped(summary)) && html.includes(escaped(detail)));
+    for(const ref of refs)assert(html.includes('href="'+escaped(references[ref][1])+'"'));
+  }
+});
+test('all public URLs serve share metadata, images and crawlable navigation without JS',async()=>{
+  const sitemap=await (await get('/sitemap.xml')).text();
+  const images=new Set();
+  for(const [,url] of sitemap.matchAll(/<loc>(.*?)<\/loc>/g)){
+    const path=new URL(url).pathname;
+    const html=await (await get(path)).text();
+    const meta=new Map([...html.matchAll(/<meta (?:name|property)="([^"]+)" content="([^"]+)"/g)].map(([,k,v])=>[k,v]));
+    assert.equal(meta.get('og:url'),url);
+    assert.equal(meta.get('og:type'),path.startsWith('/articles/')&&path!=='/articles/'?'article':'website');
+    assert.equal(meta.get('og:image:width'),'1200');
+    assert.equal(meta.get('og:image:height'),'630');
+    assert.equal(meta.get('twitter:card'),'summary_large_image');
+    for(const key of ['title','description','image','image:alt']){
+      assert.ok(meta.get('og:'+key));
+      assert.equal(meta.get('twitter:'+key),meta.get('og:'+key));
+    }
+    const src=meta.get('og:image');
+    assert.equal(src,meta.get('og:image:secure_url'));
+    assert.match(src,/^https:\/\/aminoauditor\.com\/assets\/share\/[a-z0-9-]+\.jpg$/);
+    const header=html.match(/<header class="aa-header">([\s\S]*?)<\/header>/)[1];
+    for(const name of ['vendors','peptides','methodology','articles'])assert(header.includes('href="/'+name+'/"'));
+    if(images.has(src))continue;
+    images.add(src);
+    const asset=await get(new URL(src).pathname);
+    assert.equal(asset.status,200,src);
+    assert.match(asset.headers.get('content-type'),/^image\/jpeg/);
+    const bytes=Buffer.from(await asset.arrayBuffer());
+    assert.ok(bytes.length<300000 && bytes.readUInt16BE(0)===0xffd8);
+    // Read the baseline or progressive JPEG frame size without a native decoder.
+    let offset=2;
+    while(offset<bytes.length-9 && ![0xffc0,0xffc2].includes(bytes.readUInt16BE(offset))){
+      offset+=2+bytes.readUInt16BE(offset+2);
+    }
+    assert.deepEqual([bytes.readUInt16BE(offset+7),bytes.readUInt16BE(offset+5)],[1200,630],src);
+  }
+  const icon=Buffer.from(await (await get('/assets/share/touch-v1.png')).arrayBuffer());
+  assert.deepEqual([icon.readUInt32BE(16),icon.readUInt32BE(20)],[180,180]);
+});
+test('evidence source safely handles malformed and missing links',()=>{
+  const app=file('AminoAuditor-Draft-10/assets/app.js');
+  const source=runInNewContext(app.slice(app.indexOf('function evidenceSource'),app.indexOf('function evidencePage'))+';evidenceSource',{URL});
+  for(const value of [null,{}, {url:'not-a-url'}, {order_url:'javascript:foo'}]) assert.equal(source(value),'Not supplied');
+  assert.equal(source({order_url:'bad',storeUrl:'https://example.com/'}),'example.com');
 });

@@ -45,3 +45,23 @@ CREATE TABLE IF NOT EXISTS payouts (
 ) STRICT;
 CREATE INDEX IF NOT EXISTS payouts_at ON payouts(created_at, vendor);
 CREATE INDEX IF NOT EXISTS payouts_vendor_at ON payouts(vendor, created_at);
+
+-- Additive launch tables. Reapplying this schema preserves existing orders and click IDs.
+CREATE TABLE IF NOT EXISTS click_refs (
+  click_id INTEGER PRIMARY KEY REFERENCES clicks(id) ON DELETE CASCADE,
+  ref TEXT NOT NULL UNIQUE
+) STRICT;
+CREATE TABLE IF NOT EXISTS sale_refs (
+  vendor TEXT NOT NULL,
+  order_ref TEXT NOT NULL,
+  ref TEXT NOT NULL,
+  PRIMARY KEY(vendor,order_ref),
+  FOREIGN KEY(vendor,order_ref) REFERENCES conversions(vendor,order_ref) ON DELETE CASCADE
+) STRICT;
+CREATE INDEX IF NOT EXISTS sale_ref_lookup ON sale_refs(ref, vendor);
+CREATE TABLE IF NOT EXISTS daily_actions (
+  day TEXT NOT NULL,
+  action TEXT NOT NULL CHECK(action IN ('page_view','article_read','catalog_search','dossier_open','manifest_add','code_copy')),
+  total INTEGER NOT NULL DEFAULT 1 CHECK(total>0),
+  PRIMARY KEY(day,action)
+) STRICT;

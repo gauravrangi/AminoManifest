@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 96 96" role="img" aria-labelledby="title-04" focusable="false">
+  <title id="title-04">Ipamorelin — One upward signal passes through an open gate.</title>
+  <defs>
+    <pattern id="g-04" patternUnits="userSpaceOnUse" width="3.6" height="3.6">
+      <circle cx="1.8" cy="1.8" r="0.69" fill="#070809"/>
+    </pattern>
+  </defs>
+  <rect x="0.5" y="0.5" width="95" height="95" fill="#F5F5F0" stroke="#070809" stroke-width="1" shape-rendering="crispEdges"/>
+  <path d="M12 17V81M8 18H88M24 17V81M8 28H88M36 17V81M8 38H88M48 17V81M8 48H88M60 17V81M8 58H88M72 17V81M8 68H88M84 17V81M8 78H88" fill="none" stroke="#E8E8E0" stroke-width="1"/>
+  <text x="7" y="13" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-weight="700" font-size="10" text-anchor="start" fill="#070809" stroke="none">04</text>
+  <rect x="24" y="7" width="12" height="5" fill="#00F0B5" stroke="none"/>
+  <path d="M40 9.5H74M6 48H9M87 48H90M19 87H61" fill="none" stroke="#BDBFB8" stroke-width="1"/>
+  <path d="M6.5 79V89H16.5M80 7H89V16M83 13H89M83 7V13M67 85V89M72 85V89M77 85V89M82 83V89M87 85V89" fill="none" stroke="#070809" stroke-width="1.15"/>
+  <g stroke-linecap="butt" stroke-linejoin="miter">
+    <path d="M25.78 72.64A29 29 0 1 1 70.22 72.64" fill="none" stroke="#070809" stroke-width="1.5"/>
+    <path d="M32.23 31.47A27.5 27.5 0 0 1 64.16 31.75L61.23 35.8A22.5 22.5 0 0 0 35.09 35.57Z" fill="#00F0B5" stroke="none"/>
+    <path d="M26.97 69.28L22.11 72.81M22.04 64.49L18.33 65.99M20.27 57.9L16.31 58.45M22.14 51.28L16.18 50.66M21.69 44.42L17.93 43.06M24.79 38.34L21.47 36.11M30.6 34.68L26.59 30.22M34.85 29.28L32.98 25.75M41.23 26.83L40.26 22.95M48 28L48 22M54.77 26.83L55.74 22.95M61.15 29.28L63.02 25.75M65.4 34.68L69.41 30.22M71.21 38.34L74.53 36.11M74.31 44.42L78.07 43.06M73.86 51.28L79.82 50.66M75.73 57.9L79.69 58.45M73.96 64.49L77.67 65.99M69.03 69.28L73.89 72.81" fill="none" stroke="#070809" stroke-width="1.3"/>
+    <path d="M40 65L48 30L56 65Z" fill="#00F0B5" stroke="none"/>
+    <path d="M40 65L48 30L56 65Z" fill="url(#g-04)" stroke="none"/>
+    <path d="M11 65H40L48 30L56 65H85" fill="none" stroke="#070809" stroke-width="1.5"/>
+    <path d="M24 44V55H36V44M60 44V55H72V44" fill="#F5F5F0" stroke="#070809" stroke-width="1.45"/>
+    <rect x="26" y="47" width="8" height="6" fill="#00F0B5" stroke="none"/>
+    <rect x="62" y="47" width="8" height="6" fill="#00F0B5" stroke="none"/>
+    <circle cx="48" cy="65" r="4" fill="#F5F5F0" stroke="#070809" stroke-width="1.4"/>
+    <circle cx="48" cy="65" r="1.7" fill="#070809" stroke="none"/>
+    <path transform="translate(48 17) rotate(-90) scale(1)" d="M0 0L-6 -3.4V3.4Z" fill="#070809"/>
+  </g>
+</svg>

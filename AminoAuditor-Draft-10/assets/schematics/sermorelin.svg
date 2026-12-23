@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 96 96" role="img" aria-labelledby="title-05" focusable="false">
+  <title id="title-05">Sermorelin — A 29-tick scale feeds a feedback loop.</title>
+  <defs>
+    <pattern id="g-05" patternUnits="userSpaceOnUse" width="3.6" height="3.6">
+      <circle cx="1.8" cy="1.8" r="0.69" fill="#070809"/>
+    </pattern>
+  </defs>
+  <rect x="0.5" y="0.5" width="95" height="95" fill="#F5F5F0" stroke="#070809" stroke-width="1" shape-rendering="crispEdges"/>
+  <path d="M12 17V81M8 18H88M24 17V81M8 28H88M36 17V81M8 38H88M48 17V81M8 48H88M60 17V81M8 58H88M72 17V81M8 68H88M84 17V81M8 78H88" fill="none" stroke="#E8E8E0" stroke-width="1"/>
+  <text x="7" y="13" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-weight="700" font-size="10" text-anchor="start" fill="#070809" stroke="none">05</text>
+  <rect x="24" y="7" width="12" height="5" fill="#FF5733" stroke="none"/>
+  <path d="M40 9.5H74M6 48H9M87 48H90M19 87H61" fill="none" stroke="#BDBFB8" stroke-width="1"/>
+  <path d="M6.5 79V89H16.5M80 7H89V16M83 13H89M83 7V13M67 85V89M72 85V89M77 85V89M82 83V89M87 85V89" fill="none" stroke="#070809" stroke-width="1.15"/>
+  <g stroke-linecap="butt" stroke-linejoin="miter">
+    <path d="M13 72H80V46A26 26 0 0 0 54 20H43A23 23 0 0 0 20 43V60" fill="none" stroke="#070809" stroke-width="1.5"/>
+    <path transform="translate(20 64) rotate(90) scale(1)" d="M0 0L-6 -3.4V3.4Z" fill="#070809"/>
+    <path d="M26.4 43A17.6 17.6 0 0 1 44 25.4H54A20.6 20.6 0 0 1 74.6 46H71.4A17.4 17.4 0 0 0 54 28.6H44A14.4 14.4 0 0 0 29.6 43Z" fill="#FF5733" stroke="none"/>
+    <path transform="translate(73 52) rotate(90) scale(1)" d="M0 0L-6 -3.4V3.4Z" fill="#FF5733"/>
+    <path d="M29 44V58H68V44" fill="none" stroke="#BDBFB8" stroke-width="1.15"/>
+    <rect x="36" y="38" width="29" height="19" fill="url(#g-05)" stroke="none"/>
+    <rect x="34" y="36" width="28" height="19" fill="#FF5733" stroke="#070809" stroke-width="1.4"/>
+    <text x="48" y="50" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-weight="700" font-size="14" text-anchor="middle" fill="#070809" stroke="none">29</text>
+    <path d="M18 72v-8M20.1 72v-4M22.2 72v-4M24.3 72v-4M26.4 72v-4M28.5 72v-4M30.6 72v-4M32.7 72v-8M34.8 72v-4M36.9 72v-4M39 72v-4M41.1 72v-4M43.2 72v-4M45.3 72v-4M47.4 72v-8M49.5 72v-4M51.6 72v-4M53.7 72v-4M55.8 72v-4M57.9 72v-4M60 72v-4M62.1 72v-8M64.2 72v-4M66.3 72v-4M68.4 72v-4M70.5 72v-4M72.6 72v-4M74.7 72v-4M76.8 72v-8" fill="none" stroke="#070809" stroke-width="1.05"/>
+    <path d="M18 76H76.8" fill="none" stroke="#BDBFB8" stroke-width="1"/>
+    <circle cx="80" cy="46" r="2.7" fill="#FF5733" stroke="#070809" stroke-width="1.4"/>
+  </g>
+</svg>

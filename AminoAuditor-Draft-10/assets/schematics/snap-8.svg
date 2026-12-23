@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 96 96" role="img" aria-labelledby="title-10" focusable="false">
+  <title id="title-10">SNAP-8 — An eight-segment chain enters a docking cleft above surface waves.</title>
+  <defs>
+    <pattern id="g-10" patternUnits="userSpaceOnUse" width="3.6" height="3.6">
+      <circle cx="1.8" cy="1.8" r="0.69" fill="#070809"/>
+    </pattern>
+  </defs>
+  <rect x="0.5" y="0.5" width="95" height="95" fill="#F5F5F0" stroke="#070809" stroke-width="1" shape-rendering="crispEdges"/>
+  <path d="M12 17V81M8 18H88M24 17V81M8 28H88M36 17V81M8 38H88M48 17V81M8 48H88M60 17V81M8 58H88M72 17V81M8 68H88M84 17V81M8 78H88" fill="none" stroke="#E8E8E0" stroke-width="1"/>
+  <text x="7" y="13" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-weight="700" font-size="10" text-anchor="start" fill="#070809" stroke="none">10</text>
+  <rect x="24" y="7" width="12" height="5" fill="#00F0B5" stroke="none"/>
+  <path d="M40 9.5H74M6 48H9M87 48H90M19 87H61" fill="none" stroke="#BDBFB8" stroke-width="1"/>
+  <path d="M6.5 79V89H16.5M80 7H89V16M83 13H89M83 7V13M67 85V89M72 85V89M77 85V89M82 83V89M87 85V89" fill="none" stroke="#070809" stroke-width="1.15"/>
+  <g stroke-linecap="butt" stroke-linejoin="miter">
+    <path d="M9 36H23L43 56H53L73 36H87V44H77L57 64H39L19 44H9" fill="url(#g-10)" stroke="#070809" stroke-width="1.5"/>
+    <path d="M10 31H26L44 49H52L70 31H86" fill="none" stroke="#BDBFB8" stroke-width="1.15"/>
+    <path d="M23 22L44 43H52L73 22" fill="none" stroke="#070809" stroke-width="1.5"/>
+    <rect x="19.45" y="18.45" width="7.1" height="7.1" fill="#00F0B5" stroke="#070809" stroke-width="1.3" transform="rotate(45 23 22)"/>
+    <rect x="26.45" y="25.45" width="7.1" height="7.1" fill="#00F0B5" stroke="#070809" stroke-width="1.3" transform="rotate(45 30 29)"/>
+    <rect x="33.45" y="32.45" width="7.1" height="7.1" fill="#00F0B5" stroke="#070809" stroke-width="1.3" transform="rotate(45 37 36)"/>
+    <rect x="40.45" y="39.45" width="7.1" height="7.1" fill="#00F0B5" stroke="#070809" stroke-width="1.3" transform="rotate(45 44 43)"/>
+    <rect x="48.45" y="39.45" width="7.1" height="7.1" fill="#00F0B5" stroke="#070809" stroke-width="1.3" transform="rotate(45 52 43)"/>
+    <rect x="55.45" y="32.45" width="7.1" height="7.1" fill="#00F0B5" stroke="#070809" stroke-width="1.3" transform="rotate(45 59 36)"/>
+    <rect x="62.45" y="25.45" width="7.1" height="7.1" fill="#00F0B5" stroke="#070809" stroke-width="1.3" transform="rotate(45 66 29)"/>
+    <rect x="69.45" y="18.45" width="7.1" height="7.1" fill="#00F0B5" stroke="#070809" stroke-width="1.3" transform="rotate(45 73 22)"/>
+    <path d="M48 19V31" fill="none" stroke="#070809" stroke-width="1.5"/>
+    <path transform="translate(48 35) rotate(90) scale(1)" d="M0 0L-6 -3.4V3.4Z" fill="#070809"/>
+    <path d="M10 67q5-6 10 0t10 0q5-2 10 0H56Q61 67 66 68T76 67T86 67M10 73Q18 70 26 73T42 73H86" fill="none" stroke="#070809" stroke-width="1.25"/>
+    <path d="M10 79H86" fill="none" stroke="#BDBFB8" stroke-width="1.2"/>
+  </g>
+</svg>

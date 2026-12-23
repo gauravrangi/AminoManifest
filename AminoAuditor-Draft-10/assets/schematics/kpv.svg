@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 96 96" role="img" aria-labelledby="title-11" focusable="false">
+  <title id="title-11">KPV — A three-bar shield interrupts a cytokine waveform.</title>
+  <defs>
+    <pattern id="g-11" patternUnits="userSpaceOnUse" width="3.6" height="3.6">
+      <circle cx="1.8" cy="1.8" r="0.69" fill="#070809"/>
+    </pattern>
+  </defs>
+  <rect x="0.5" y="0.5" width="95" height="95" fill="#F5F5F0" stroke="#070809" stroke-width="1" shape-rendering="crispEdges"/>
+  <path d="M12 17V81M8 18H88M24 17V81M8 28H88M36 17V81M8 38H88M48 17V81M8 48H88M60 17V81M8 58H88M72 17V81M8 68H88M84 17V81M8 78H88" fill="none" stroke="#E8E8E0" stroke-width="1"/>
+  <text x="7" y="13" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-weight="700" font-size="10" text-anchor="start" fill="#070809" stroke="none">11</text>
+  <rect x="24" y="7" width="12" height="5" fill="#FF5733" stroke="none"/>
+  <path d="M40 9.5H74M6 48H9M87 48H90M19 87H61" fill="none" stroke="#BDBFB8" stroke-width="1"/>
+  <path d="M6.5 79V89H16.5M80 7H89V16M83 13H89M83 7V13M67 85V89M72 85V89M77 85V89M82 83V89M87 85V89" fill="none" stroke="#070809" stroke-width="1.15"/>
+  <g stroke-linecap="butt" stroke-linejoin="miter">
+    <path d="M9 47H87M30 18V76M66 18V76" fill="none" stroke="#BDBFB8" stroke-width="1.1"/>
+    <path d="M9 47H12L15 34L18 59L21 26L24 69L27 37L31 47H35M62 47H66L69 41L72 51L75 45L78 47H87" fill="none" stroke="#070809" stroke-width="1.5"/>
+    <path d="M32 29L48 21L64 29V54L48 73L32 54Z" fill="#F5F5F0" stroke="#070809" stroke-width="1.5"/>
+    <path d="M35 31L42 27V61L35 53Z" fill="#FF5733" stroke="#070809" stroke-width="1.2"/>
+    <path d="M45 26L48 24.5L51 26V64L48 68L45 64Z" fill="#FF5733" stroke="#070809" stroke-width="1.2"/>
+    <path d="M54 27L61 31V53L54 61Z" fill="#FF5733" stroke="#070809" stroke-width="1.2"/>
+    <path d="M35 39H42V61L35 53ZM54 39H61V53L54 61Z" fill="url(#g-11)" stroke="none"/>
+    <path d="M12 21H23M70 65H80" fill="none" stroke="#070809" stroke-width="1.1"/>
+    <path transform="translate(25 21) rotate(0) scale(0.8)" d="M0 0L-6 -3.4V3.4Z" fill="#070809"/>
+    <path transform="translate(83 65) rotate(0) scale(0.8)" d="M0 0L-6 -3.4V3.4Z" fill="#070809"/>
+  </g>
+</svg>

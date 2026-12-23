@@ -3,10 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AminoAuditor · Compare peptide prices</title>
+<!-- aa:metadata -->
+<title>Compare Research Peptide Prices by Vendor and Size | AminoAuditor</title>
+<meta name="description" content="Compare 19 research compounds across 15 US-facing vendors. Check package sizes, listed prices, discount eligibility and estimated prices after codes.">
+<link rel="canonical" href="https://aminoauditor.com/">
+<link rel="alternate" type="application/rss+xml" title="The Vial Report | AminoAuditor" href="/feed.xml">
+<meta name="referrer" content="no-referrer">
+<meta property="og:site_name" content="AminoAuditor">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Compare peptide prices after discounts">
+<meta property="og:description" content="Compare 19 research compounds across 15 vendors by vial size, discount code and estimated price per unit.">
+<meta property="og:url" content="https://aminoauditor.com/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://aminoauditor.com/assets/share/home-v1.jpg">
+<meta property="og:image:secure_url" content="https://aminoauditor.com/assets/share/home-v1.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AminoAuditor logo above a tray of silver, mint, orange and blue vial caps">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Compare peptide prices after discounts">
+<meta name="twitter:description" content="Compare 19 research compounds across 15 vendors by vial size, discount code and estimated price per unit.">
+<meta name="twitter:image" content="https://aminoauditor.com/assets/share/home-v1.jpg">
+<meta name="twitter:image:alt" content="AminoAuditor logo above a tray of silver, mint, orange and blue vial caps">
+<link rel="apple-touch-icon" sizes="180x180" href="https://aminoauditor.com/assets/share/touch-v1.png">
+<meta name="google-site-verification" content="-JkVkN0e5yfpxbBdXPFCvY6L0Vir8ZrKxvLb51QESL4">
+
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","url":"https://aminoauditor.com/","name":"AminoAuditor","publisher":{"@type":"Organization","name":"AminoAuditor","url":"https://aminoauditor.com/"}}</script>
+<!-- /aa:metadata -->
 <link rel="icon" href="assets/favicon.svg">
 <link rel="preload" href="assets/unbounded.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/launch.css">
+<script defer src="assets/navigation.js"></script>
+<script defer src="assets/measurement.js"></script>
+<script defer src="assets/pricing.js"></script>
 <script defer src="assets/catalog.js"></script>
 <script defer src="assets/app.js"></script>
 </head><body>
@@ -88,13 +119,35 @@
  <symbol id="i-x" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
 </svg>
 <a href="#results" class="skip">Skip to results</a>
-<main><div class="top"><div class="sig" aria-hidden="true"><i></i><i></i><i></i></div><span>US // USD</span><button type="button" id="viewSwitch" aria-controls="inspector poster" aria-expanded="false">Inspect vials</button><b>AFFILIATE LINKS<span> &nbsp; / &nbsp; WE MAY EARN A COMMISSION</span></b></div><header><div class="brand"><svg aria-hidden="true" viewBox="0 0 53 36"><path fill="currentColor" d="M0 33 14 3h9L9 33Zm13 0L27 3h8l11 30h-9l-7-19-8 19Z"/><path fill="currentColor" stroke="currentColor" stroke-width="1.4" d="M41 3h10v10H41z"/></svg>AminoAuditor</div>
-  <nav id="navigation" aria-label="Catalog"><button id="pricing" data-help aria-haspopup="dialog">How prices work</button>
-   <button id="all" aria-label="All products" aria-pressed="true">All<span>products</span></button>
-   <button id="saved" aria-pressed="false">Saved (0)</button>
-<button id="openManifest" aria-controls="builder" aria-haspopup="dialog"><span>Manifest<span class="longName"> Builder</span></span><b id="mfCount">00</b></button></nav>
-
- </header>
+<main><div class="top"><div class="sig" aria-hidden="true"><i></i><i></i><i></i></div><span>US // USD</span><button type="button" id="viewSwitch" aria-controls="inspector poster" aria-expanded="false">Inspect vials</button><b>AFFILIATE LINKS<span> &nbsp; / &nbsp; WE MAY EARN A COMMISSION</span></b></div>
+<!-- aa:header -->
+<header class="aa-header">
+  <a class="brand" href="/" aria-label="AminoAuditor home"><svg aria-hidden="true" viewBox="0 0 53 36"><path fill="currentColor" d="M0 33 14 3h9L9 33Zm13 0L27 3h8l11 30h-9l-7-19-8 19Z"/><path fill="currentColor" stroke="currentColor" stroke-width="1.4" d="M41 3h10v10H41z"/></svg>AminoAuditor</a>
+  <nav id="navigation" aria-label="Main">
+    <button id="all" aria-label="Catalog, all products" aria-pressed="true">Catalog</button>
+    <a href="/peptides/">Peptides</a>
+    <a href="/vendors/">Vendors</a>
+    <details class="aa-more">
+      <summary>More</summary>
+      <div class="aa-panel">
+        <a href="/articles/"><strong>The Vial Report</strong><span>Articles</span></a>
+        <a href="/methodology/">Pricing methodology</a>
+        <button type="button" data-help aria-haspopup="dialog">Catalog quick guide</button>
+        <div class="aa-utility">
+          <a href="#contact" data-info="contact" aria-haspopup="dialog">Contact</a>
+          <a href="/feed.xml">RSS feed</a>
+          <a href="#privacy" data-info="privacy" aria-haspopup="dialog">Privacy policy</a>
+          <a href="#terms" data-info="terms" aria-haspopup="dialog">Terms of use</a>
+          <button type="button" data-privacy-settings>Analytics settings</button>
+        </div>
+      </div>
+    </details>
+    <button id="saved" aria-pressed="false">Saved (0)</button>
+    <button id="openManifest" aria-controls="builder" aria-haspopup="dialog"><span>Manifest<span class="longName"> Builder</span></span><b id="mfCount">00</b></button>
+  </nav>
+</header>
+<script type="application/json" id="aa-notes">{"ghk-cu":"In lab studies, this copper-binding peptide increased collagen production in connective tissue cells.","tb-500":"A fragment of thymosin β4 studied for its role in wound closure in cell cultures.","cjc-1295":"Mimics a natural signal that tells the pituitary gland to release growth hormone.","ipamorelin":"Activates the ghrelin receptor, which can trigger the release of growth hormone.","sermorelin":"Triggers the pituitary gland to release growth hormone by copying part of a natural hormone.","mots-c":"A mitochondrial peptide studied in mice for its role in how muscle responds to insulin.","pt-141":"Activates melanocortin receptors in the brain and skin. Researchers have studied its role in sexual desire.","selank":"In rats, Selank changed the activity of genes involved in GABA signaling, which helps quiet nerve activity.","semax":"In rats, Semax raised levels of BDNF, a protein involved in how nerve cells adapt.","snap-8":"A cosmetic peptide studied for how it may influence nerve signals linked to facial expression lines.","kpv":"In lab studies, KPV reduced inflammatory signals in immune cells and cells lining the intestine.","glutathione":"A naturally occurring antioxidant that helps cells neutralize reactive molecules such as peroxides.","semaglutide":"Activates GLP-1 receptors, helping the pancreas release insulin when blood glucose rises.","tirzepatide":"Activates two hormone receptors, GIP and GLP-1, that help regulate insulin release after meals.","retatrutide":"Activates GIP, GLP-1 and glucagon receptors, three targets studied in blood glucose and weight regulation.","klow-80":"Combines the three GLOW ingredients with KPV, a peptide studied for its effects on inflammation.","glow-70":"Combines three peptides studied separately for collagen production and cell movement during tissue repair.","bpc-tb-5-5":"Pairs two peptides studied separately for how cells move during tissue repair.","cjc-ipamorelin":"Combines two peptides that signal the pituitary gland to release growth hormone through different pathways."}</script>
+<!-- /aa:header -->
 <section id="campaign" aria-labelledby="heroTitle">
 <div class="heroText">
 <h1 id="heroTitle"><span>COMPARE PEPTIDES</span> <span>GET THE BEST PRICES</span></h1>
@@ -135,7 +188,33 @@
   <p><strong>Laboratory research use only.</strong> All listed compounds are for laboratory research use only, not for human or veterinary consumption. AminoAuditor makes no dosing, injection, or medical claims.</p>
   <p>We may earn a commission when you buy through our links or use our codes. Prices reflect the Dec 20, 2026 catalog snapshot and exclude shipping and tax. Molecular weights are approximate. Artwork is illustrative.</p>
  </div>
+ <!-- aa:directory -->
+<details class="aa-index"><summary>Browse all peptide comparisons</summary>
+<div><a href="/peptides/ghk-cu/">GHK-Cu</a>
+<a href="/peptides/tb-500/">TB-500</a>
+<a href="/peptides/cjc-1295/">CJC-1295 (No DAC)</a>
+<a href="/peptides/ipamorelin/">Ipamorelin</a>
+<a href="/peptides/sermorelin/">Sermorelin</a>
+<a href="/peptides/mots-c/">MOTS-C</a>
+<a href="/peptides/pt-141/">PT-141 (Bremelanotide)</a>
+<a href="/peptides/selank/">Selank</a>
+<a href="/peptides/semax/">Semax</a>
+<a href="/peptides/snap-8/">SNAP-8</a>
+<a href="/peptides/kpv/">KPV</a>
+<a href="/peptides/glutathione/">Glutathione</a>
+<a href="/peptides/semaglutide/">Semaglutide</a>
+<a href="/peptides/tirzepatide/">Tirzepatide</a>
+<a href="/peptides/retatrutide/">Retatrutide</a>
+<a href="/peptides/klow-80/">KLOW-80</a>
+<a href="/peptides/glow-70/">GLOW-70</a>
+<a href="/peptides/bpc-tb-5-5/">BPC-157 + TB-500</a>
+<a href="/peptides/cjc-ipamorelin/">CJC + Ipamorelin</a> <a href="/peptides/">Full index ↗</a></div></details>
+<!-- /aa:directory -->
  <div class="legalLinks">
+  <a href="/articles/">The Vial Report · Articles</a>
+  <a href="/vendors/">Vendors</a>
+  <a href="/methodology/">Pricing method</a>
+  <button type="button" data-privacy-settings>Analytics settings</button>
   <a href="#privacy" data-info="privacy" aria-haspopup="dialog">Privacy Policy</a>
   <a href="#terms" data-info="terms" aria-haspopup="dialog">Terms of Use</a>
   <a href="#contact" data-info="contact" aria-haspopup="dialog">Contact</a>
@@ -148,9 +227,13 @@
  <section class="infoText"><h2 id="infoTitle"></h2><div id="infoBody"></div></section>
 </dialog>
 <template id="privacy">
- <p class="micro">Effective Dec 20, 2026</p>
+ <p class="micro">Effective Dec 21, 2026</p>
  <h3>Saved items on this device</h3>
  <p>We use your browser’s localStorage to save bookmarks and your manifest, including product sizes, vendors and quantities. These choices stay in this browser. Anyone using the same browser profile may be able to see them. Remove saved items or clear your manifest in the site. Clear site data in your browser to erase all saved settings.</p>
+ <h3>Analytics settings</h3>
+ <p>We remember your analytics choice for up to 180 days in a first-party cookie. Use Analytics settings in the footer to change your choice. Declining or using Global Privacy Control turns off optional measurement. We do not load advertising pixels.</p>
+ <p>Our redirect service counts referrals by store, timestamp, destination origin and broad device class. With permission we also record the package, product, destination without query parameters, referring origin if provided, country and campaign labels. We keep campaign labels in this tab for up to 30 minutes. We count site actions in daily totals without saving search text. If enabled, Google Analytics measures visits to selected general information pages only after consent.</p>
+ <p>Where a partner supports attribution, with permission we may send a random reference for a click and match it to a reported order and commission. These records support affiliate reconciliation. Contact us about access or deletion. Do not include medical or payment information.</p>
  <h3>Links and commissions</h3>
  <p>Vendor links can include our affiliate identifier and the selected product or size. When you open a store, the vendor and its partners may receive your IP address, browser information and referring page, set cookies, and report qualifying purchases to us for commission tracking. Their own privacy policies apply. We do not send your entire manifest to stores.</p>
  <h3>Hosting and email</h3>

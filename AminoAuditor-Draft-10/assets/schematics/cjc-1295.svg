@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 96 96" role="img" aria-labelledby="title-03" focusable="false">
+  <title id="title-03">CJC-1295 (No DAC) — A pulse train reaches a pituitary receptor.</title>
+  <defs>
+    <pattern id="g-03" patternUnits="userSpaceOnUse" width="3.6" height="3.6">
+      <circle cx="1.8" cy="1.8" r="0.69" fill="#070809"/>
+    </pattern>
+  </defs>
+  <rect x="0.5" y="0.5" width="95" height="95" fill="#F5F5F0" stroke="#070809" stroke-width="1" shape-rendering="crispEdges"/>
+  <path d="M12 17V81M8 18H88M24 17V81M8 28H88M36 17V81M8 38H88M48 17V81M8 48H88M60 17V81M8 58H88M72 17V81M8 68H88M84 17V81M8 78H88" fill="none" stroke="#E8E8E0" stroke-width="1"/>
+  <text x="7" y="13" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-weight="700" font-size="10" text-anchor="start" fill="#070809" stroke="none">03</text>
+  <rect x="24" y="7" width="12" height="5" fill="#1E40FF" stroke="none"/>
+  <path d="M40 9.5H74M6 48H9M87 48H90M19 87H61" fill="none" stroke="#BDBFB8" stroke-width="1"/>
+  <path d="M6.5 79V89H16.5M80 7H89V16M83 13H89M83 7V13M67 85V89M72 85V89M77 85V89M82 83V89M87 85V89" fill="none" stroke="#070809" stroke-width="1.15"/>
+  <g stroke-linecap="butt" stroke-linejoin="miter">
+    <path d="M10 64H69M10 34H69M10 49H82" fill="none" stroke="#BDBFB8" stroke-width="1.2"/>
+    <path d="M16 59V33H25V59ZM39 59V33H48V59Z" fill="#1E40FF" stroke="none"/>
+    <path d="M16 59V33H25V59ZM39 59V33H48V59Z" fill="url(#g-03)" stroke="none"/>
+    <path d="M9 59H16V33H25V59H39V33H48V59H59Q63 59 63 49H73" fill="none" stroke="#070809" stroke-width="1.5"/>
+    <path d="M67 27H77V37L83 42V56L77 61V71H67V60L73 55V43L67 38Z" fill="#F5F5F0" stroke="#070809" stroke-width="1.5"/>
+    <rect x="68" y="45" width="8" height="8" fill="#1E40FF" stroke="#070809" stroke-width="1.4"/>
+    <path d="M14 71H50M16 68V74M39 68V74M48 68V74" fill="none" stroke="#070809" stroke-width="1.2"/>
+    <path d="M80 27H86M80 71H86" fill="none" stroke="#BDBFB8" stroke-width="1.5"/>
+  </g>
+</svg>

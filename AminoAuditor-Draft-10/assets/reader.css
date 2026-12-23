@@ -1,0 +1,95 @@
+@font-face{font-family:Unbounded;src:url(unbounded.woff2) format('woff2');font-weight:200 900;font-display:swap}
+:root{--ink:#070809;--mint:#00f0b5;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace;--pad:clamp(16px,3vw,40px);--rule:1px solid var(--ink);--line:1px solid #bdbfb8}
+*{box-sizing:border-box}body{background:#e8e8e0;font:16px/1.52 Arial,Helvetica,sans-serif;color:var(--ink);margin:0}
+.shell{background:#f5f5f0;max-width:1190px;width:94%;margin:auto;min-height:100vh;border-inline:var(--rule)}
+a,button{color:inherit;text-underline-offset:3px;cursor:pointer}
+a:hover,button:hover{color:#123ac2}
+.tape,header,nav,.brand,.lead,.actions,.links,.label{display:flex;align-items:center;flex-wrap:wrap}
+.tape,header,.actions,.lead{justify-content:space-between;gap:12px}
+.tape,nav,.label,th,footer b,.links,.cta,.listing i{font:700 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.02em}
+.tape{background:var(--ink);color:white;padding:9px var(--pad);font-size:11px}.tape span{color:var(--mint)}
+header{border-bottom:var(--rule);padding:17px var(--pad)}
+.brand,h1,h2,.listing strong{font-family:Unbounded,Arial,sans-serif;font-weight:740;letter-spacing:-.045em;line-height:1.2;overflow-wrap:anywhere}
+.brand{gap:8px;font-size:20px;text-decoration:none}
+nav,.links{gap:10px 21px}nav a{text-decoration:none;padding-block:4px}nav [aria-current]{border-bottom:3px solid #00c691}
+.lead{padding:clamp(28px,4vw,60px) var(--pad);border-bottom:var(--rule);gap:24px}
+.lead div{flex:1 1 370px;min-width:0}.lead img{max-width:46%;height:auto;border:var(--rule)}
+h1,h2,p{margin:0}h1{font-size:clamp(28px,4.1vw,54px);margin:14px 0;max-width:28ch}
+.lead p{font-size:clamp(16px,1.6vw,20px);color:#40433e;max-width:65ch}
+.label{gap:9px}.label:before{content:"";width:20px;height:10px;background:var(--mint)}
+main section,.note,footer{padding:26px var(--pad);border-bottom:var(--line)}
+h2{font-size:clamp(19px,2vw,25px);margin-bottom:15px}
+.actions{margin-bottom:16px}.cta{padding:12px 16px;background:var(--ink);color:white;text-decoration:none}.cta:hover{color:var(--mint)}
+.scroll{overflow:auto}
+table{border-collapse:collapse;width:100%;font:14px var(--mono);border-top:var(--rule);text-align:right}
+th,td{border-bottom:var(--line);padding:13px 12px;white-space:nowrap}th{background:#e8e8e0}
+th:first-child,td:first-child{text-align:left}td:first-child{font:600 15px Arial,sans-serif}td:last-child{font-weight:bold}
+td small{display:block;font-weight:400;color:#50534d;padding-top:4px}
+.copy{max-width:820px;margin:auto;font-size:18px;line-height:1.65}.copy p+p{margin-top:16px}
+.note,footer{font-size:14px;color:#444741}
+.listing a{display:grid;grid-template-columns:1fr 1fr 24px;align-items:center;gap:12px;padding:22px var(--pad);border-bottom:var(--line);text-decoration:none}
+section .listing a{padding-inline:0}.listing a:hover{background:#e9ede5}
+.listing strong{font-size:clamp(16px,2vw,23px)}.listing span{color:#444741}.listing i{font-size:20px;text-align:right}
+footer{background:#edede7;border-top:var(--rule)}footer p{max-width:78ch;margin:6px 0 18px}.links button{padding:0;background:none;border:0;text-decoration:underline;text-transform:inherit;font:inherit}
+@media(max-width:740px){
+ .shell{width:100%;border:none}.tape{font-size:10px}.tape span{display:none}
+ nav{gap:6px 11px;font-size:11px}.lead img{max-width:100%;width:100%}
+ .listing a{grid-template-columns:1fr 20px;gap:6px}.listing span{grid-column:1}.listing i{grid-row:1;grid-column:2}
+ .copy{font-size:16px}table{font-size:12px}th,td{padding:11px 6px}th{font-size:11px}td:first-child{font-size:13px;min-width:96px;white-space:normal}
+}
+
+/* The entire row, including the schematic and size labels, is one link. */
+.peptide-index{--diagram:80px;padding:0;margin:0;list-style:none}
+.peptide-index a{
+  display:grid;grid-template-columns:var(--diagram) minmax(0,1fr) minmax(130px,22%) 24px;
+  grid-template-areas:"art name sizes arrow" "art summary sizes arrow";
+  align-items:center;gap:4px clamp(14px,1.8vw,24px);
+  border-bottom:var(--line);padding:16px var(--pad);text-decoration:none;color:var(--ink)
+}
+.peptide-index img{grid-area:art;display:block;width:var(--diagram);height:var(--diagram)}
+.diagram-note{padding-block:18px;background:#e8e8e0}
+.peptide-index strong{grid-area:name;align-self:end;font:740 clamp(17px,1.8vw,22px)/1.25 Unbounded,Arial,sans-serif;letter-spacing:-.04em}
+.focus-summary{grid-area:summary;align-self:start;color:#41443e;font-size:15px;line-height:1.4;max-width:69ch}
+.index-sizes{grid-area:sizes;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px}
+.index-sizes span{font:700 13px/1.35 var(--mono);padding:4px 8px;white-space:nowrap;background:#e8e8e0;color:#21231f}
+.peptide-index i{grid-area:arrow;justify-self:end;font:500 22px/1 var(--mono)}
+.peptide-index a:is(:hover,:focus-visible){background:#e8e8e0}
+.peptide-index a:is(:hover,:focus-visible) strong{text-decoration:underline;text-underline-offset:.16em}
+.peptide-index a:focus-visible{outline:2px solid #1e40ff;outline-offset:-3px}
+.peptide-index a:is(:hover,:focus-visible) .index-sizes span{background:#fafaf6}
+.lead .research-detail{font-size:16px;line-height:1.48;margin-top:10px}
+.lead .research-links{margin-top:14px}
+.research-links a{padding-block:7px}
+.research-sources p{color:#41443e;max-width:74ch}
+.research-sources ul{list-style:none;margin:12px 0 0;padding:0}
+.research-sources a{display:inline-block;padding:8px 0;color:#113cb6}
+@media(max-width:1020px){
+  .peptide-index a{
+    grid-template-columns:var(--diagram) minmax(0,1fr) 20px;
+    grid-template-areas:"art name arrow" "art summary arrow" "art sizes arrow";
+    gap:5px 15px
+  }
+  .index-sizes{justify-content:flex-start;margin-top:3px}
+  .index-sizes span{font-size:12px;padding:3px 6px}
+}
+@media(max-width:740px){
+  .peptide-index{--diagram:72px}
+  .peptide-index a{
+    grid-template-columns:var(--diagram) minmax(0,1fr) 17px;
+    grid-template-areas:"art name arrow" "art sizes arrow" "summary summary summary";
+    gap:4px 12px;padding-block:15px
+  }
+  .peptide-index strong{font-size:16px;overflow-wrap:anywhere}
+  .peptide-index i{font-size:19px}
+  .focus-summary{margin-top:5px;font-size:14px;line-height:1.45}
+  .index-sizes{align-self:start;gap:4px;margin-top:0}
+  .index-sizes span{font-size:11px}
+}
+@media(max-width:380px){
+  .peptide-index a{grid-template-columns:var(--diagram) minmax(0,1fr);grid-template-areas:"art name" "art sizes" "summary summary";padding-inline:12px}
+  .peptide-index i{display:none}
+}
+@media(max-width:560px){
+  .lead .research-detail{font-size:15px}
+  .lead .research-links{gap:0 15px;font-size:11px}
+}

@@ -821,3 +821,4 @@ html:has(#siteInfo[open]){overflow:hidden}
 .offerPick label{padding-block:3px}
 #cards .prices td:first-child .offerPick label span{line-height:1.1}
 #cards .prices th:first-child .vendorMenu .ico{flex-shrink:0}
+#offers .record .dResearch{margin-top:8px;font:14px/1.45 Arial,sans-serif;color:#242622}

@@ -1,0 +1,254 @@
+{
+  "references": {
+    "copper": [
+      "GHK-Cu and collagen production in cultured cells",
+      "https://pubmed.ncbi.nlm.nih.gov/3169264/"
+    ],
+    "fragment": [
+      "Identification of the thymosin β4 fragment in TB-500",
+      "https://pubmed.ncbi.nlm.nih.gov/22962027/"
+    ],
+    "tb": [
+      "TB-500 and its breakdown products in cell studies",
+      "https://pubmed.ncbi.nlm.nih.gov/38382158/"
+    ],
+    "cjc": [
+      "FDA review of CJC-1295 naming and the DAC modification",
+      "https://www.fda.gov/media/183891/download#page=47"
+    ],
+    "ghrh": [
+      "National Library of Medicine overview of growth hormone–releasing hormone",
+      "https://www.ncbi.nlm.nih.gov/mesh/68013007"
+    ],
+    "ipa": [
+      "Ipamorelin and growth hormone release",
+      "https://pubmed.ncbi.nlm.nih.gov/9849822/"
+    ],
+    "ghrelin": [
+      "Ipamorelin and the ghrelin receptor",
+      "https://pubmed.ncbi.nlm.nih.gov/19289567/"
+    ],
+    "sermorelin": [
+      "Review of sermorelin and the pituitary response",
+      "https://pubmed.ncbi.nlm.nih.gov/18031173/"
+    ],
+    "mots": [
+      "MOTS-c, muscle and insulin sensitivity in mice",
+      "https://pubmed.ncbi.nlm.nih.gov/25738459/"
+    ],
+    "pt": [
+      "Bremelanotide and melanocortin receptors, section 12.1",
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f1d0c1b5-2f39-4bad-a6a4-0066e3ad5dcf"
+    ],
+    "desire": [
+      "Clinical research on bremelanotide and sexual desire",
+      "https://pubmed.ncbi.nlm.nih.gov/31599840/"
+    ],
+    "selank": [
+      "Selank and gene activity in the rat brain",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC4757669/"
+    ],
+    "gaba": [
+      "Review of GABA signaling in the brain",
+      "https://pubmed.ncbi.nlm.nih.gov/37495761/"
+    ],
+    "semax": [
+      "Semax and BDNF in the rat hippocampus",
+      "https://pubmed.ncbi.nlm.nih.gov/16996037/"
+    ],
+    "snap": [
+      "Review of acetyl octapeptide-3 in cosmetic formulations, section 2.3.5",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC11946782/"
+    ],
+    "kpv": [
+      "KPV and inflammatory signaling in intestinal and immune cells",
+      "https://pubmed.ncbi.nlm.nih.gov/18061177/"
+    ],
+    "gsh": [
+      "Review of glutathione as a cellular antioxidant",
+      "https://pubmed.ncbi.nlm.nih.gov/36707132/"
+    ],
+    "sema": [
+      "Semaglutide pharmacology, section 12.1",
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=42bdd912-2393-44c4-b7e0-47672ca28991"
+    ],
+    "tirz": [
+      "Tirzepatide pharmacology, section 12.1",
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d2d7da5d-ad07-4228-955f-cf7e355c8cc0"
+    ],
+    "reta": [
+      "Retatrutide and its three receptor targets",
+      "https://pubmed.ncbi.nlm.nih.gov/42250575/"
+    ],
+    "bpc": [
+      "BPC-157 and tendon cell movement in lab studies",
+      "https://pubmed.ncbi.nlm.nih.gov/21030672/"
+    ],
+    "bdnf": [
+      "Nerve cell signaling and plasticity",
+      "https://pubmed.ncbi.nlm.nih.gov/28303740/"
+    ],
+    "ampk": [
+      "How AMPK senses changes in cellular energy",
+      "https://pubmed.ncbi.nlm.nih.gov/21067629/"
+    ],
+    "glucagon": [
+      "How glucagon regulates glucose release",
+      "https://www.ncbi.nlm.nih.gov/sites/books/NBK279127/"
+    ]
+  },
+  "entries": {
+    "ghk-cu": {
+      "summary": "In lab studies, this copper-binding peptide increased collagen production in connective tissue cells.",
+      "detail": "These cells, called fibroblasts, made more collagen per cell. Their numbers stayed the same.",
+      "refs": [
+        "copper"
+      ]
+    },
+    "tb-500": {
+      "summary": "A fragment of thymosin β4 studied for its role in wound closure in cell cultures.",
+      "detail": "In one study, only a breakdown product showed a significant effect. Results for the full thymosin β4 protein may also differ from those for this fragment.",
+      "refs": [
+        "fragment",
+        "tb"
+      ]
+    },
+    "cjc-1295": {
+      "summary": "Mimics a natural signal that tells the pituitary gland to release growth hormone.",
+      "detail": "The “No DAC” label refers to a version without the drug affinity complex. Researchers distinguish it from longer-acting forms, and the name alone cannot confirm a vial’s contents.",
+      "refs": [
+        "cjc",
+        "ghrh"
+      ]
+    },
+    "ipamorelin": {
+      "summary": "Activates the ghrelin receptor, which can trigger the release of growth hormone.",
+      "detail": "Researchers have studied how selectively ipamorelin stimulates growth hormone compared with other hormones released by the pituitary gland.",
+      "refs": [
+        "ipa",
+        "ghrelin"
+      ]
+    },
+    "sermorelin": {
+      "summary": "Triggers the pituitary gland to release growth hormone by copying part of a natural hormone.",
+      "detail": "Sermorelin copies the first 29 amino acids of growth hormone–releasing hormone. Researchers can measure the pituitary’s response by tracking the growth hormone it releases.",
+      "refs": [
+        "sermorelin",
+        "ghrh"
+      ]
+    },
+    "mots-c": {
+      "summary": "A mitochondrial peptide studied in mice for its role in how muscle responds to insulin.",
+      "detail": "Mouse studies link MOTS-c to changes in insulin sensitivity. Cell studies also connect it to AMPK, a protein that helps cells respond to changes in available energy.",
+      "refs": [
+        "mots",
+        "ampk"
+      ]
+    },
+    "pt-141": {
+      "summary": "Activates melanocortin receptors in the brain and skin. Researchers have studied its role in sexual desire.",
+      "detail": "Bremelanotide acts on several receptor types. One influences skin pigmentation. The precise mechanism linking receptor activity to changes in sexual desire remains unclear.",
+      "refs": [
+        "pt",
+        "desire"
+      ]
+    },
+    "selank": {
+      "summary": "In rats, Selank changed the activity of genes involved in GABA signaling, which helps quiet nerve activity.",
+      "detail": "The study measured gene activity in the brain’s frontal cortex. That finding alone cannot establish an effect on anxiety in people.",
+      "refs": [
+        "selank",
+        "gaba"
+      ]
+    },
+    "semax": {
+      "summary": "In rats, Semax raised levels of BDNF, a protein involved in how nerve cells adapt.",
+      "detail": "Researchers measured the change in the hippocampus, a brain region involved in memory. The study did not test whether Semax improves human memory.",
+      "refs": [
+        "semax",
+        "bdnf"
+      ]
+    },
+    "snap-8": {
+      "summary": "A cosmetic peptide studied for how it may influence nerve signals linked to facial expression lines.",
+      "detail": "Researchers have proposed that SNAP-8 affects the release of acetylcholine, a chemical messenger involved in muscle contraction. Studies of multi-ingredient cosmetics cannot isolate its contribution.",
+      "refs": [
+        "snap"
+      ]
+    },
+    "kpv": {
+      "summary": "In lab studies, KPV reduced inflammatory signals in immune cells and cells lining the intestine.",
+      "detail": "Researchers found that a transport protein called PepT1 helps cells take up KPV. They also studied its effects on intestinal inflammation in mice.",
+      "refs": [
+        "kpv"
+      ]
+    },
+    "glutathione": {
+      "summary": "A naturally occurring antioxidant that helps cells neutralize reactive molecules such as peroxides.",
+      "detail": "Cells use glutathione to help enzymes break down peroxides. This process protects cell components from oxidative damage.",
+      "refs": [
+        "gsh"
+      ]
+    },
+    "semaglutide": {
+      "summary": "Activates GLP-1 receptors, helping the pancreas release insulin when blood glucose rises.",
+      "detail": "It also reduces the release of glucagon when glucose is high. Glucagon is a hormone that signals the liver to release glucose.",
+      "refs": [
+        "sema",
+        "glucagon"
+      ]
+    },
+    "tirzepatide": {
+      "summary": "Activates two hormone receptors, GIP and GLP-1, that help regulate insulin release after meals.",
+      "detail": "Both pathways help the pancreas respond to rising blood glucose. Tirzepatide also affects glucagon release and slows the rate at which food leaves the stomach.",
+      "refs": [
+        "tirz"
+      ]
+    },
+    "retatrutide": {
+      "summary": "Activates GIP, GLP-1 and glucagon receptors, three targets studied in blood glucose and weight regulation.",
+      "detail": "The glucagon receptor is the additional target compared with tirzepatide. Researchers study the combined effect of all three signals on metabolism.",
+      "refs": [
+        "reta",
+        "tirz"
+      ]
+    },
+    "klow-80": {
+      "summary": "Combines the three GLOW ingredients with KPV, a peptide studied for its effects on inflammation.",
+      "detail": "KLOW contains GHK-Cu, BPC-157, TB-500 and KPV. Researchers study how the first three affect tissue repair and how KPV changes inflammatory signals in cells.",
+      "refs": [
+        "kpv",
+        "copper",
+        "bpc",
+        "tb"
+      ]
+    },
+    "glow-70": {
+      "summary": "Combines three peptides studied separately for collagen production and cell movement during tissue repair.",
+      "detail": "GHK-Cu research looks at collagen production. BPC-157 and TB-500 studies examine how cells move and close gaps in laboratory models.",
+      "refs": [
+        "copper",
+        "bpc",
+        "tb"
+      ]
+    },
+    "bpc-tb-5-5": {
+      "summary": "Pairs two peptides studied separately for how cells move during tissue repair.",
+      "detail": "BPC-157 studies have tracked tendon cells moving in culture. TB-500 studies have compared the fragment with its breakdown products in wound closure tests. These studies did not test the combination.",
+      "refs": [
+        "bpc",
+        "tb"
+      ]
+    },
+    "cjc-ipamorelin": {
+      "summary": "Combines two peptides that signal the pituitary gland to release growth hormone through different pathways.",
+      "detail": "CJC mimics growth hormone–releasing hormone (GHRH). Ipamorelin acts on the ghrelin receptor.",
+      "refs": [
+        "cjc",
+        "ghrh",
+        "ipa",
+        "ghrelin"
+      ]
+    }
+  }
+}

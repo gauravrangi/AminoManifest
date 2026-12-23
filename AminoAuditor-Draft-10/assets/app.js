@@ -14,6 +14,7 @@ document.addEventListener('error',e=>{
 },true);
 
 const $=id=>document.getElementById(id);
+const researchNotes=JSON.parse($('aa-notes')?.textContent || '{}');
 
 const vendorById=new Map(vendors.map(v=>[v.id,v]));
 const stores=vendors.map(v=>v.name);
@@ -32,19 +33,7 @@ const money=c=>c==null?'—':'$'+(c/100).toFixed(2),norm=s=>s.toLowerCase().repl
 
 // Card estimates are for one package. Only the builder may aggregate a store's subtotal.
 function quote(q,v,subtotal=q.cents){
- const firstOrder=isNew(v.name);
- const tiered=!!v.first_single_pct;
- const firstOnly=v.discount_first_only||tiered;
- const meetsMinimum=!v.over_cents||subtotal>v.over_cents;
- const useFirst=tiered&&firstOrder&&q.single_vial===true;
- const applies=(!v.discount_first_only||firstOrder)&&meetsMinimum;
- const discount=useFirst?v.first_single_pct:v.buyer_discount_pct;
- const eligible=q.state==='listed'&&q.cents!=null&&discount!=null;
- const rate=applies?discount:0;
- const est=eligible?Math.round(q.cents*(100-rate)/100):null;
- return {...q,store:v.name,slug:v.slug,storeUrl:v.store_url,list:q.cents,code:v.affiliate_code,
-   discount,rate,firstOnly,firstOrder,applies,est,out:q.state==='out',tiered,useFirst,
-   minimum:v.over_cents,automatic:v.automatic};
+ return priceBreakdown(q,v,isNew(v.name),subtotal);
 }
 function prices(p){
  const size=pack(p);
@@ -74,7 +63,7 @@ function priceNote(o){
 
 function trackedVendor(url,slug,p){
  const params=new URLSearchParams({v:slug,p:p?.key||'',s:p?pack(p):'',u:url});
- const landing=new URLSearchParams(location.search);
+ const landing=globalThis.aaMeasure?.campaign() ?? new URLSearchParams();
  for(const key of ['utm_source','utm_medium','utm_campaign']){
   if(landing.get(key))params.set(key,landing.get(key).slice(0,200));
  }
@@ -189,7 +178,7 @@ $('clearSearch').hidden=!$('q').value;
 document.querySelectorAll('[data-type]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.type===$('scope').value));
 document.querySelectorAll('[data-order]').forEach(b=>{let active=b.dataset.order===$('sort').value;b.setAttribute('aria-pressed',active);if(active)$('sortlabel').textContent=b.dataset.order?b.textContent:'Sort by'});
 let term=norm($('q').value),scope=$('scope').value,rows=products.filter(p=>(!only||saved.has(p.key))&&(!scope||(p.kind==='Blend')===(scope==='b'))&&(!term||norm(p.name+' '+details[p.i]).includes(term)||term===p.num||term===String(+p.num)));if($('sort').value==='az')rows.sort((a,b)=>a.name.localeCompare(b.name));if($('sort').value==='low')rows.sort((a,b)=>(prices(a)[0]?.est??Infinity)-(prices(b)[0]?.est??Infinity));
-for(let [id,v] of Object.entries({all:!only,saved:only,grid:!table,compare:table,first:first&&returning.size?'mixed':first}))$(id).setAttribute('aria-pressed',v);$('saved').innerHTML=`${icon('mark')}Saved (${saved.size})`;$('status').innerHTML=`<b>${String(rows.length).padStart(2,'0')} ${only?'saved ':''}product${rows.length===1?'':'s'}</b>`;
+for(let [id,v] of Object.entries({all:!only,saved:only,grid:!table,compare:table,first:first&&returning.size?'mixed':first}))$(id).setAttribute('aria-pressed',v);$('saved').innerHTML=`${icon('mark')}<span class="aa-saved-label">Saved</span><span>(${saved.size})</span>`;$('saved').setAttribute('aria-label','Saved ('+saved.size+')');$('status').innerHTML=`<b>${String(rows.length).padStart(2,'0')} ${only?'saved ':''}product${rows.length===1?'':'s'}</b>`;
 const filterTotal=Number(!!scope)+Number(first);
 $('filterToggle').setAttribute('data-active',String(filterTotal>0));
 $('filterCount').textContent=filterTotal?String(filterTotal):'';
@@ -303,7 +292,7 @@ function include(p){
  if(!o)return;
  if(row?.vendor===o.vendor)return openBuilder();
  if(row)row.vendor=o.vendor;
- else manifest.push({i:p.i,j:p.j,qty:1,vendor:o.vendor});
+ else {manifest.push({i:p.i,j:p.j,qty:1,vendor:o.vendor});globalThis.aaMeasure?.count('manifest_add')}
  planMode='mine';
  picks.delete(sku(p));
  changed();
@@ -486,6 +475,7 @@ async function copyForStore(el,isLink){
  if(!toggle.isConnected)return;
  clearTimeout(toggle.timer);
  if(success){
+  globalThis.aaMeasure?.count('code_copy');
   label.textContent='Copied';toggle.dataset.copied='yes';
   toggle.timer=setTimeout(()=>{label.textContent=code;delete toggle.dataset.copied},1500)
  }
@@ -592,12 +582,22 @@ function identityPage(p){
  ${names.map(name=>`<a class="dRef" href="https://pubchem.ncbi.nlm.nih.gov/#query=${encodeURIComponent(name)}" target="_blank" rel="noopener noreferrer"><span>${name}</span> PubChem ↗</a>`).join('')}
  <p>These links search external records. They do not verify a vendor’s product.</p></section>`
 }
+function evidenceSource(offer){
+ for(const value of [offer?.order_url,offer?.url,offer?.storeUrl,offer?.store_url]){
+  if(typeof value!=='string')continue;
+  try{
+   const url=new URL(value);
+   if(url.protocol==='https:' && !url.username && !url.password && /^[a-z0-9.-]+$/i.test(url.hostname))return url.hostname;
+  }catch{}
+ }
+ return 'Not supplied';
+}
 function evidencePage(p){
  return `<section class="dSheet">
  <h3>Batch documentation</h3><p>There are no lot numbers or certificates of analysis (COAs) attached to this package. Product artwork does not establish batch identity.</p>
  <div class="dEvidence"><b>0 / ${prices(p).length}</b><span>Vendors with a matching lot report</span></div>
  ${prices(p).map(o=>`<details class="dLot"><summary>${o.store}<span>No report</span>${icon('down')}</summary>
- <dl>${infoPair('Package',fullPack(p))}${infoPair('Lot number','Not supplied')}${infoPair('COA / lab','Not supplied')}${infoPair('Price source',new URL(o.source).hostname)}${infoPair('Catalog snapshot','Dec 20, 2026')}</dl>
+ <dl>${infoPair('Package',fullPack(p))}${infoPair('Lot number','Not supplied')}${infoPair('COA / lab','Not supplied')}${infoPair('Price source',evidenceSource(o))}${infoPair('Catalog snapshot','Dec 20, 2026')}</dl>
  ${storePage(p,o)}</details>`).join('')}
  <p>A matching report would need to identify the same product and lot. No report means the batch is unverified.</p></section>`
 }
@@ -617,16 +617,41 @@ function dossier(p,page='offers'){
  const panel=page==='identity'?identityPage(p):page==='history'?historyPage(p):page==='evidence'?evidencePage(p):
  (list.length?list.map((o,k)=>entry(p,o,k)).join(''):'<p class="note">No matching offers for this size.</p>')+'<p class="note">A dash means no confirmed discount or no public price. Estimates use one code, exclude shipping and tax, and do not count free units. Check eligibility at checkout. We may earn a commission.</p>';
  $('offerdata').innerHTML=`<div class="record"><div class="micro"><b>SPEC // ${p.num}</b><span>${shape(p)} · USD</span></div>
- <h2 id="offer-name">${p.name}</h2><div class="descr">${desc(p)}</div>${p.packs.length>1?packages(p):""}</div>
+ <h2 id="offer-name">${p.name}</h2><div class="descr">${desc(p)}</div><p class="dResearch"></p>${p.packs.length>1?packages(p):""}</div>
  <div class="dBest"><div><span class="micro">${best?(best.est==null?'List price':best===list[0]?'Lowest est.':'Selected')+' · '+best.store:'No estimate'}</span><b>${money(best?unitPrice(best):null)}</b></div>${actionButton(p)}</div>
+ <div class="aa-share"><a class="aa-record" href="/peptides/${p.key}/">Full comparison ↗</a>
+ <button type="button" data-share aria-live="polite">Copy link</button></div>
  <div class="dNav" role="group" aria-label="Dossier sections">${tabs.map(([key,title])=>`<button data-page="${key}" aria-pressed="${page===key}">${title}</button>`).join('')}</div>
  ${page==='offers'||page==='history'?anyCode():''}${panel}`;
- if(!tray.open){tray.showModal();tray.scrollTop=0}
+ const summary=tray.querySelector('.dResearch');
+ summary.textContent=researchNotes[p.key]||'';
+ summary.hidden=!summary.textContent;
+ if(!tray.open){globalThis.aaMeasure?.count('dossier_open');tray.showModal();tray.scrollTop=0}
  syncManifest();
+}
+async function copyComparison(button){
+ // The public page is specific to the compound. Never share campaign or vendor URLs.
+ const group=button.closest('.aa-share');
+ const url=new URL(group.querySelector('.aa-record').getAttribute('href'),'https://aminoauditor.com').href;
+ try{
+  await navigator.clipboard.writeText(url);
+  button.textContent='Copied ✓';
+  clearTimeout(button.reset);
+  button.reset=setTimeout(()=>button.textContent='Copy link',1800);
+ }catch{
+  let field=group.querySelector('input');
+  if(!field){
+   field=document.createElement('input');field.readOnly=true;field.value=url;
+   field.setAttribute('aria-label','Copy comparison link manually');
+   group.append(field);
+  }
+  field.focus();field.select();
+ }
 }
 $('offerdata').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.dataset.copy)return;
  const d=b.dataset;
+ if(d.share!=null)return copyComparison(b);
  if(d.put!=null)return include(active);
  if(d.page){dossier(active,d.page);tray.scrollTop=0;tray.querySelector('[data-page="'+d.page+'"]').focus({preventScroll:true});return}
  if(d.eligibility!=null)toggleFirst();else if(d.pack!=null)active.j=+d.j;else return;
@@ -637,7 +662,7 @@ $('offerdata').addEventListener('click',e=>{
 
 let returnTo;tray.addEventListener('close',()=>{if(returnTo&&!returnTo.isConnected)document.querySelector(`[data-open="${active.i}"]`)?.focus({preventScroll:true})});
 $('results').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)returnTo=b},true);
-async function copyCode(b){const code=b.dataset.copy;let ok=false;const zone=tray.open?$('drawerFeedback'):$('cardFeedback');zone.className='sr';zone.textContent='';try{await navigator.clipboard.writeText(code);ok=true}catch{const t=document.createElement('textarea');t.style.cssText='position:fixed;top:0;left:0;opacity:0';t.value=code;t.readOnly=true;(tray.open?tray:document.body).append(t);t.select();try{ok=document.execCommand('copy')}catch{}t.remove();b.focus({preventScroll:true})}if(!ok){zone.className='manual';zone.innerHTML=`Clipboard blocked. Copy manually: <input aria-label="Promo code" readonly value="${code}"><button>Dismiss</button>`;zone.querySelector('input').select();zone.querySelector('button').onclick=()=>{zone.replaceChildren();zone.className='sr';b.focus()};return}zone.textContent=code+' copied';clearTimeout(b.reset);b.dataset.state='copied';b.textContent='COPIED';b.reset=setTimeout(()=>{delete b.dataset.state;b.textContent=code},1200)}
+async function copyCode(b){const code=b.dataset.copy;let ok=false;const zone=tray.open?$('drawerFeedback'):$('cardFeedback');zone.className='sr';zone.textContent='';try{await navigator.clipboard.writeText(code);ok=true}catch{const t=document.createElement('textarea');t.style.cssText='position:fixed;top:0;left:0;opacity:0';t.value=code;t.readOnly=true;(tray.open?tray:document.body).append(t);t.select();try{ok=document.execCommand('copy')}catch{}t.remove();b.focus({preventScroll:true})}if(!ok){zone.className='manual';zone.innerHTML=`Clipboard blocked. Copy manually: <input aria-label="Promo code" readonly value="${code}"><button>Dismiss</button>`;zone.querySelector('input').select();zone.querySelector('button').onclick=()=>{zone.replaceChildren();zone.className='sr';b.focus()};return}globalThis.aaMeasure?.count('code_copy');zone.textContent=code+' copied';clearTimeout(b.reset);b.dataset.state='copied';b.textContent='COPIED';b.reset=setTimeout(()=>{delete b.dataset.state;b.textContent=code},1200)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b)copyCode(b)});
 
 function reset(){inspect(0);returning.clear();only=table=first=false;$('q').value=$('scope').value=$('sort').value='';products.forEach(p=>p.j=p.initial);draw()}
@@ -670,6 +695,7 @@ $('refine').addEventListener('keydown',e=>{
 });
 $('clearSearch').onclick=()=>{$('q').value='';draw();$('q').focus({preventScroll:true})};
 $('catalogSearch').onsubmit=e=>{
+ if($('q').value.trim())globalThis.aaMeasure?.count('catalog_search');
  e.preventDefault();
  $('results').focus({preventScroll:true});
  $('results').scrollIntoView({block:'start'});
@@ -715,3 +741,16 @@ infoDialog.addEventListener('close',()=>{
 });
 window.addEventListener('hashchange',()=>openInfo(location.hash.slice(1)));
 openInfo(location.hash.slice(1));
+
+// Static comparison pages use a fragment so campaign URLs and size filters stay out of the index.
+function focusPackage(){
+ const match=/^#package-([0-9]{2})-([0-9]+)$/.exec(location.hash);
+ if(!match)return;
+ const item=products.find(p=>p.num===match[1]), index=Number(match[2]);
+ if(!item?.packs[index])return;
+ item.j=index;
+ draw();
+ $('slot-'+item.num)?.scrollIntoView({block:'start'});
+}
+window.addEventListener('hashchange',focusPackage);
+focusPackage();

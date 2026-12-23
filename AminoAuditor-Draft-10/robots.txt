@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /activity
+Disallow: /admin
+Disallow: /go?
+Sitemap: https://aminoauditor.com/sitemap.xml

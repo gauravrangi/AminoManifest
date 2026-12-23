@@ -55,7 +55,7 @@
   const panel = document.createElement('section');
   panel.setAttribute('aria-label','Analytics preferences');
   panel.className='aa-choice';
-  panel.innerHTML=`<div><strong>Optional analytics</strong><p>Allow usage counts, campaign tracking and Google Analytics on general pages? We count store redirects separately. <a href="/#privacy">Privacy policy</a></p>
+  panel.innerHTML=`<div><strong>Optional analytics</strong><p>Allow usage counts, campaign tracking and Google Analytics on general pages? We count store redirects separately. <a href="/privacy/">Privacy policy</a></p>
     <label class="aa-meta-choice"><input type="checkbox" autocomplete="off" data-meta-choice><span>Also share page views with Meta for advertising on the Articles index and Methodology page. Optional.</span></label></div>
     <div class="aa-buttons"><button type="button" data-choice="off">Decline all</button><button type="button" data-choice="on">Allow analytics</button></div>`;
   document.body.append(panel);
@@ -107,8 +107,10 @@
     else if (allowMeta) sendOptionalView();
   });
   const initial=preference();
-  showChoice(!initial && location.protocol!=='file:' && location.hash!=='#privacy');
+  const privacyPage=location.pathname==='/privacy/';
+  showChoice(!initial && !privacyPage && location.protocol!=='file:' && location.hash!=='#privacy');
   if (!enabled()) { clearTracking(); return; }
+  if (privacyPage) return;
   campaign();
   count('page_view');
   if(document.body.dataset.article){

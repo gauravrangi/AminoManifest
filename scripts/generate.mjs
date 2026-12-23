@@ -2,10 +2,21 @@
 import {readFileSync,writeFileSync,mkdirSync,existsSync,unlinkSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {runInNewContext} from 'node:vm';
+import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 
 const root=fileURLToPath(new URL('../AminoAuditor-Draft-10/',import.meta.url));
 const read=path=>readFileSync(root+path,'utf8');
+const consentAssets=['assets/measurement.js','assets/launch.css'];
+const versions=consentAssets.map(path=>[path,createHash('sha256').update(read(path).replace(/\r\n/g,'\n')).digest('hex').slice(0,12)]);
+function versionConsent(html){
+  for(const [file,version] of versions){
+    const url=html.match(new RegExp(file.replace('.','\\.')+'(?:\\?v=[a-f0-9]+)?(?=")'));
+    assert(url,'Missing consent asset '+file);
+    html=html.replace(url[0],file+'?v='+version);
+  }
+  return html;
+}
 const config=JSON.parse(read('../scripts/config.json'));
 const {entries:research,references}=JSON.parse(read('../scripts/compounds.json'));
 const articles=JSON.parse(read('../scripts/articles.json')).filter(x=>!x.draft).sort((a,b)=>b.date.localeCompare(a.date));
@@ -99,6 +110,10 @@ const shareCards=new Map([
 ]);
 function meta(path,title,description,article){
   const name=escape(title+' | AminoAuditor');
+  if(path==='/privacy/') return `<title>${name}</title>
+<link rel="canonical" href="${origin}/privacy/">
+<meta name="robots" content="noindex,follow">
+<meta name="referrer" content="no-referrer">`;
   const [card,alt]=shareCards.get(article?'/articles/':path);
   const src='/assets/share/'+card+'-v1.jpg';
   assert(existsSync(root+src.slice(1)),'Build missing preview via node scripts/share-cards.cjs for '+path);
@@ -283,8 +298,17 @@ function save(file,content) {
     writeFileSync(target,content);
   }
 }
+// The banner links to a shareable, script-independent copy of the same policy as the home dialog.
+const policy=home.match(/<template id="privacy">([\s\S]*?)<\/template>/)?.[1];
+assert(policy?.includes('Optional Meta advertising'),'Missing privacy policy');
+page({path:'/privacy/',section:'/privacy/',title:'Privacy Policy',eyebrow:'AminoAuditor // Privacy',
+  description:'You can change your analytics and advertising choices at any time. Store links work either way.',
+  body:'<section class="links"><button type="button" data-privacy-settings>Analytics settings</button></section><section class="copy">'+
+    policy.replaceAll('<h3>','</section><section class="copy"><h2>').replaceAll('</h3>','</h2>')+'</section>'});
+save('privacy/index.html',versionConsent(pages.get('/privacy/')));
+pages.delete('/privacy/');
 const oldMap=existsSync(root+'sitemap.xml')?read('sitemap.xml'):'';
-for(const [url,html] of pages)save(url.slice(1)+'index.html',html);
+for(const [url,html] of pages)save(url.slice(1)+'index.html',versionConsent(html));
 for(const [,url] of oldMap.matchAll(/<loc>https:\/\/aminoauditor\.com(\/(?:peptides|vendors|articles)\/[a-z0-9-]+\/)<\/loc>/g)){
   const file=url.slice(1)+'index.html';
   if(!pages.has(url)&&existsSync(root+file)&&read(file).includes('<div class="shell">')){

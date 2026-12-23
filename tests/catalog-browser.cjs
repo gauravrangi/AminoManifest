@@ -48,6 +48,14 @@ const save=async (page,name)=>{
     const settings=()=>page.locator('footer [data-privacy-settings]').click();
     assert(!await metaBox.isChecked());
     assert(!await metaCookie());
+    await page.locator('.aa-choice a[href="/privacy/"]').click();
+    await page.waitForURL(host+'/privacy/');
+    assert(await page.getByRole('heading',{name:'Optional Meta advertising'}).isVisible());
+    assert(!await metaBox.isVisible());
+    await page.locator('main [data-privacy-settings]').click();
+    assert(await metaBox.isVisible() && !await metaBox.isChecked());
+    assert.equal(events.length+external.length,0);
+    await open('/?utm_source=journal&utm_medium=email&utm_campaign=launch_01');
     await save(page,'home');
     assert.equal(await page.locator('#cards article').count(),19);
     assert.equal(events.length+external.length,0);
@@ -175,7 +183,7 @@ const save=async (page,name)=>{
         assert.deepEqual(await metaViews(),[{event:'aa_meta_page_view'}]);
         assert.equal(await page.evaluate(()=>dataLayer.filter(s=>s.event==='aa_public_view').length),1);
       }
-      for(const p of ['/','/peptides/','/peptides/ghk-cu/','/vendors/','/articles/price-per-unit/','/articles/?utm_source=test','/methodology/#prices']){
+      for(const p of ['/','/privacy/','/peptides/','/peptides/ghk-cu/','/vendors/','/articles/price-per-unit/','/articles/?utm_source=test','/methodology/#prices']){
         await open(p);assert.equal((await metaViews()).length,0,p);
       }
       await page.goto(host+'/articles/',{referer:host+'/peptides/'});

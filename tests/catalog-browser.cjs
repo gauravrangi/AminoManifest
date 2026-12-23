@@ -131,6 +131,9 @@ const save=async (page,name)=>{
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth),path+' overflow at '+width);
         assert(await page.locator('#navigation > a[href="/vendors/"]').isVisible());
         assert(await page.locator('#navigation > a[href="/peptides/"]').isVisible());
+        const calcLink=page.locator('#navigation > a[href="/calculator/"]');
+        assert(await calcLink.isVisible());
+        assert(await calcLink.evaluate(a=>a.getBoundingClientRect().right<=innerWidth));
         if(path==='/peptides/'){
           await page.locator('.peptide-index img').evaluateAll(images=>Promise.all(images.map(img=>img.decode())));
           assert.equal(await page.locator('.peptide-index li').count(),19);
@@ -144,6 +147,25 @@ const save=async (page,name)=>{
               pic.right<=name.left && pic.bottom>name.top && pic.top<name.bottom;
           })),'schematic mapping and alignment at '+width);
           await save(page,'peptides-'+width);
+          const results=page.locator('.peptide-index li:visible');
+          const input=page.locator('#index-search');
+          await input.fill('GHKCU 50mg');
+          assert.equal(await results.count(),1);
+          assert.equal(await results.locator('strong').innerText(),'GHK-Cu');
+          await page.locator('[data-kind=blend]').click();
+          assert.equal(await results.count(),0);
+          assert(await page.locator('#no-compounds').isVisible());
+          await page.locator('#clear-index').click();
+          await page.locator('[data-kind=blend]').click();
+          assert.equal(await results.count(),4);
+          await page.locator('#clear-index').click();
+          await page.locator('#index-topic').selectOption({label:'GLP-1 receptors'});
+          assert.equal(await results.count(),3);
+          await input.fill('10 mg');
+          assert.equal(await results.count(),3);
+          await page.locator('#clear-index').click();
+          assert.equal(await results.count(),19);
+
         }
         if(path==='/'){
           await toggle.click();
@@ -153,6 +175,42 @@ const save=async (page,name)=>{
           }),'menu bounds at '+width);
           await page.locator('.top').click({position:{x:2,y:2}});
           assert(!await menu.evaluate(el=>el.open));
+          await save(page,'catalog-'+width);
+          await calcLink.click();
+          await page.waitForURL(host+'/calculator/');
+          await page.evaluate(()=>document.fonts.ready);
+          assert(await page.getByRole('heading',{name:'Reconstitution calculator'}).isVisible());
+          const field=page.locator('#lab-mass'), vol=page.locator('#lab-volume');
+          const numbers=()=>page.locator('#lab-result b').allTextContents();
+          const before=external.length;
+          await field.fill('3.6');await vol.fill('8');
+          assert.deepEqual(await numbers(),['0.45','450']);
+          await save(page,'calculator-'+width);
+          await page.locator('#mass-unit').selectOption('0.001');
+          assert.deepEqual(await numbers(),['0.00045','0.45']);
+          await page.locator('#volume-unit').selectOption('0.001');
+          assert.deepEqual(await numbers(),['0.45','450']);
+          await page.locator('#mass-unit').selectOption('1000');
+          await page.locator('#volume-unit').selectOption('1000');
+          assert.deepEqual(await numbers(),['0.45','450']);
+          for(const value of ['0','-1','5x','1,25','1e3']){
+            await vol.fill(value);
+            assert(await page.locator('#lab-error').isVisible());
+            assert.deepEqual(await numbers(),['—','—']);
+          }
+          await page.locator('.lab-reset').click();
+          await page.locator('#lab-error').waitFor({state:'hidden'});
+          assert.equal(await field.inputValue(),'');
+          assert.equal(await vol.inputValue(),'');
+          assert.equal(await page.locator('#mass-unit').inputValue(),'1');
+          assert.equal(await page.locator('#volume-unit').inputValue(),'1');
+          assert.equal(external.length,before);
+          assert.deepEqual(await metaViews(),[]);
+          await open('/peptides/#calculator');
+          await field.waitFor({state:'visible'});
+          await field.fill('.5');await vol.fill('2');
+          assert.deepEqual(await numbers(),['0.25','250']);
+          assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
         }
         if(path==='/articles/' && width===1280)await save(page,'wide');
       }
@@ -183,7 +241,7 @@ const save=async (page,name)=>{
         assert.deepEqual(await metaViews(),[{event:'aa_meta_page_view'}]);
         assert.equal(await page.evaluate(()=>dataLayer.filter(s=>s.event==='aa_public_view').length),1);
       }
-      for(const p of ['/','/privacy/','/peptides/','/peptides/ghk-cu/','/vendors/','/articles/price-per-unit/','/articles/?utm_source=test','/methodology/#prices']){
+      for(const p of ['/','/privacy/','/calculator/','/peptides/','/peptides/ghk-cu/','/vendors/','/articles/price-per-unit/','/articles/?utm_source=test','/methodology/#prices']){
         await open(p);assert.equal((await metaViews()).length,0,p);
       }
       await page.goto(host+'/articles/',{referer:host+'/peptides/'});
@@ -234,6 +292,6 @@ const save=async (page,name)=>{
     await open('/?utm_source=private');
     assert.equal(await page.locator('#cards a[href*="utm_source"]').count(),0);
     assert.deepEqual(errors,[]);
-    console.log('Passed 19 Evidence tabs, vendor selection, 4 widths, consent, GPC, UTM carryover, GA4 and separate Meta event tests.');
+    console.log('Passed 19 Evidence tabs, vendor selection, 4 widths, calculator conversions and reset, consent, GPC, UTM carryover, GA4 and separate Meta event tests.');
   } finally { await browser.close() }
 })().catch(err=>{console.error(err);process.exitCode=1});

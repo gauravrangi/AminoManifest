@@ -4,3 +4,7 @@
 .env.*
 .wrangler/
 node_modules/
+review/
+offer-review-*.csv
+catalog-changes*.json
+aa-backup*.sql

@@ -33,13 +33,13 @@
 <!-- /aa:metadata -->
 <link rel="icon" href="assets/favicon.svg">
 <link rel="preload" href="assets/unbounded.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css">
-<link rel="stylesheet" href="assets/launch.css?v=c96bdbb52f64">
-<script defer src="assets/navigation.js"></script>
+<link rel="stylesheet" href="assets/site.css?v=cccee795f890">
+<link rel="stylesheet" href="assets/launch.css?v=cc4b38c9b53a">
+<script defer src="assets/navigation.js?v=cd4131c78e61"></script>
 <script defer src="assets/measurement.js?v=dd336d297460"></script>
-<script defer src="assets/pricing.js"></script>
-<script defer src="assets/catalog.js"></script>
-<script defer src="assets/app.js"></script>
+<script defer src="assets/pricing.js?v=b7a3ce3d9a4d"></script>
+<script defer src="assets/catalog.js?v=7a91ec8ff5f4"></script>
+<script defer src="assets/app.js?v=cef595f5a81a"></script>
 </head><body>
 <!-- These display filters affect only the printed teal ink. Preserve the
      original files and keep glass, metal, label type and registration marks. -->
@@ -127,6 +127,7 @@
     <button id="all" aria-label="Catalog, all products" aria-pressed="true">Catalog</button>
     <a href="/peptides/">Peptides</a>
     <a href="/vendors/">Vendors</a>
+    <a href="/calculator/">Calculator</a>
     <details class="aa-more">
       <summary>More</summary>
       <div class="aa-panel">
@@ -146,7 +147,7 @@
     <button id="openManifest" aria-controls="builder" aria-haspopup="dialog"><span>Manifest<span class="longName"> Builder</span></span><b id="mfCount">00</b></button>
   </nav>
 </header>
-<script type="application/json" id="aa-notes">{"ghk-cu":"In lab studies, this copper-binding peptide increased collagen production in connective tissue cells.","tb-500":"A fragment of thymosin β4 studied for its role in wound closure in cell cultures.","cjc-1295":"Mimics a natural signal that tells the pituitary gland to release growth hormone.","ipamorelin":"Activates the ghrelin receptor, which can trigger the release of growth hormone.","sermorelin":"Triggers the pituitary gland to release growth hormone by copying part of a natural hormone.","mots-c":"A mitochondrial peptide studied in mice for its role in how muscle responds to insulin.","pt-141":"Activates melanocortin receptors in the brain and skin. Researchers have studied its role in sexual desire.","selank":"In rats, Selank changed the activity of genes involved in GABA signaling, which helps quiet nerve activity.","semax":"In rats, Semax raised levels of BDNF, a protein involved in how nerve cells adapt.","snap-8":"A cosmetic peptide studied for how it may influence nerve signals linked to facial expression lines.","kpv":"In lab studies, KPV reduced inflammatory signals in immune cells and cells lining the intestine.","glutathione":"A naturally occurring antioxidant that helps cells neutralize reactive molecules such as peroxides.","semaglutide":"Activates GLP-1 receptors, helping the pancreas release insulin when blood glucose rises.","tirzepatide":"Activates two hormone receptors, GIP and GLP-1, that help regulate insulin release after meals.","retatrutide":"Activates GIP, GLP-1 and glucagon receptors, three targets studied in blood glucose and weight regulation.","klow-80":"Combines the three GLOW ingredients with KPV, a peptide studied for its effects on inflammation.","glow-70":"Combines three peptides studied separately for collagen production and cell movement during tissue repair.","bpc-tb-5-5":"Pairs two peptides studied separately for how cells move during tissue repair.","cjc-ipamorelin":"Combines two peptides that signal the pituitary gland to release growth hormone through different pathways."}</script>
+<script type="application/json" id="aa-notes">{"ghk-cu":"Scientists study how GHK-Cu, a peptide that binds copper, affects collagen production in connective tissue cells.","tb-500":"Researchers tested whether TB-500 or its breakdown products helped cells close a gap in a laboratory model.","cjc-1295":"Researchers study how CJC-1295 mimics the signal that tells the pituitary gland to release growth hormone.","ipamorelin":"Ipamorelin activates the receptor for ghrelin, a hormone that can prompt the pituitary gland to release growth hormone.","sermorelin":"Scientists use sermorelin to study how the pituitary gland responds to a signal for growth hormone release.","mots-c":"In mice, scientists studied how MOTS-c affects the way muscles respond to insulin.","pt-141":"PT-141, also called bremelanotide, activates receptors in the brain and skin that respond to signals called melanocortins.","selank":"In rats, researchers studied whether Selank changes how brain cells respond to GABA, a signal that quiets nerve activity.","semax":"Scientists studied how Semax affects BDNF, a protein that helps nerve cells adapt, in a region of the rat brain linked to memory.","snap-8":"Cosmetic researchers have studied SNAP-8 in formulas designed to reduce the appearance of expression lines.","kpv":"Scientists study how KPV enters intestinal cells and affects the chemical signals that drive inflammation.","glutathione":"Cells use glutathione, a naturally occurring antioxidant, to break down reactive molecules that can damage cell structures.","semaglutide":"Semaglutide mimics a hormone called GLP-1. Its signal helps the pancreas release insulin when blood sugar rises.","tirzepatide":"Tirzepatide activates receptors for two hormones, GIP and GLP-1, that help the pancreas respond to rising blood sugar.","retatrutide":"Researchers study how retatrutide affects metabolism by activating receptors for three hormones, GIP, GLP-1 and glucagon.","klow-80":"KLOW-80 combines GHK-Cu, BPC-157, TB-500 and KPV. Separate studies examine collagen, cell movement and inflammation.","glow-70":"GLOW-70 combines GHK-Cu, BPC-157 and TB-500. Researchers have studied these ingredients separately in models of tissue repair.","bpc-tb-5-5":"Researchers have studied BPC-157 and TB-500 separately to see how cells move and close gaps in laboratory models.","cjc-ipamorelin":"This blend pairs two peptides studied separately for the different signals they use to trigger growth hormone release."}</script>
 <!-- /aa:header -->
 <section id="campaign" aria-labelledby="heroTitle">
 <div class="heroText">
@@ -186,7 +187,7 @@
 <footer>
  <div class="legalCopy">
   <p><strong>Laboratory research use only.</strong> All listed compounds are for laboratory research use only, not for human or veterinary consumption. AminoAuditor makes no dosing, injection, or medical claims.</p>
-  <p>We may earn a commission when you buy through our links or use our codes. Prices reflect the Dec 20, 2026 catalog snapshot and exclude shipping and tax. Molecular weights are approximate. Artwork is illustrative.</p>
+  <p>We may earn a commission when you buy through our links or use our codes. Each dossier shows the price date. Estimates exclude shipping and tax. Molecular weights are approximate. Artwork is illustrative.</p>
  </div>
  <!-- aa:directory -->
 <details class="aa-index"><summary>Browse all peptide comparisons</summary>
@@ -235,7 +236,8 @@
  <h3>Optional Meta advertising</h3>
  <p>Analytics consent alone does not enable Meta. If you separately choose Meta advertising, the Meta Pixel can report a page view when you open the Articles index or Methodology page directly. Meta receives the request, including your IP address and browser information, and may associate it with your Meta account or use cookies for ad measurement. We do not send peptide names, searches, vendor selections or purchases to Meta.</p>
  <p>To turn off future Meta events while keeping analytics, uncheck the Meta option and select Allow analytics. This removes the advertising preference cookie. Read <a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noopener noreferrer">Meta’s privacy policy</a> for how Meta uses data.</p>
- <p>Our redirect service counts referrals by store, timestamp, destination origin and broad device class. With permission we also record the package, product, destination without query parameters, referring origin if provided, country and campaign labels. We keep campaign labels in this tab for up to 30 minutes. We count site actions in daily totals without saving search text. If enabled, Google Analytics measures visits to selected general information pages only after consent.</p>
+ <p>We count store redirects by store, time, destination origin and broad device class. We flag likely automated requests using browser and link preview headers. With permission we also record the package, product, link location, destination without query parameters, referring origin if provided, country and campaign labels. Campaign labels stay in this tab for up to 30 minutes.</p>
+ <p>After you opt in and follow a store link, a first-party cookie called aa_counted stores only today’s UTC date until midnight UTC. We use it to estimate first and repeat store clicks per browser each day. It is never sent to partners. We count site actions in daily totals without saving search text. If enabled, Google Analytics measures visits to selected general information pages only after consent.</p>
  <p>Where a partner supports attribution, with permission we may send a random reference for a click and match it to a reported order and commission. These records support affiliate reconciliation. Contact us about access or deletion. Do not include medical or payment information.</p>
  <h3>Links and commissions</h3>
  <p>Vendor links can include our affiliate identifier and the selected product or size. When you open a store, the vendor and its partners may receive your IP address, browser information and referring page, set cookies, and report qualifying purchases to us for commission tracking. Their own privacy policies apply. We do not send your entire manifest to stores.</p>
@@ -269,7 +271,7 @@
 <li><b>Copy the code</b>Tap a code to copy it. Use the arrow next to a vendor to visit the store. Turn on first-order discounts in Filters if you qualify. Peeps &amp; Peps offers 30% off single vials on a first order and 10% on repeats. Bench Grade Peptides automatically applies 10% to first orders over $200. We check that store’s subtotal separately in the manifest.</li>
 <li><b>Compare the estimates</b>After code applies the stated discount to the posted price and rounds to the nearest cent. A dash means we lack a matching price or a confirmed discount. We rank only estimates with known rates. Open Dossier for the full list and any restrictions.</li>
 <li><b>Order from a manifest</b>Choose a size, select a vendor row and tap + Manifest. Use All to see more vendors. If the discount is unconfirmed, the manifest uses the list price. Open the builder to compare stores. Each order link copies your code and opens the product or store in a new tab. Select your size and quantity, add it to the cart, then paste the code at the store’s checkout.</li></ol>
-<p>We may earn commissions on affiliate links and codes. Catalog snapshot from Dec 20, 2026. Prices can change and code acceptance has not been tested at checkout.</p>
+<p>We may earn commissions on affiliate links and codes. Prices are dated in each dossier. Prices can change and code acceptance has not been tested at checkout.</p>
 </dialog>
 <dialog id="builder" aria-labelledby="builder-title">
 <div class="offers-head"><div class="sig" aria-hidden="true"><i></i><i></i><i></i></div><h2 id="builder-title">Manifest Builder</h2><span class="micro">USD</span><button aria-label="Close manifest" onclick="this.closest('dialog').close()"><svg class="ico"><use href="#i-x"/></svg></button></div>

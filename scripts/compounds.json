@@ -95,127 +95,132 @@
     "glucagon": [
       "How glucagon regulates glucose release",
       "https://www.ncbi.nlm.nih.gov/sites/books/NBK279127/"
+    ],
+    "cosmetics": [
+      "Clinical study of a multi-ingredient formula containing acetyl octapeptide-3",
+      "https://pubmed.ncbi.nlm.nih.gov/31134751/"
     ]
   },
   "entries": {
     "ghk-cu": {
-      "summary": "In lab studies, this copper-binding peptide increased collagen production in connective tissue cells.",
-      "detail": "These cells, called fibroblasts, made more collagen per cell. Their numbers stayed the same.",
+      "summary": "Scientists study how GHK-Cu, a peptide that binds copper, affects collagen production in connective tissue cells.",
+      "detail": "In a laboratory study, cells called fibroblasts made more collagen per cell. The researchers saw no increase in the number of cells.",
       "refs": [
         "copper"
       ]
     },
     "tb-500": {
-      "summary": "A fragment of thymosin β4 studied for its role in wound closure in cell cultures.",
-      "detail": "In one study, only a breakdown product showed a significant effect. Results for the full thymosin β4 protein may also differ from those for this fragment.",
+      "summary": "Researchers tested whether TB-500 or its breakdown products helped cells close a gap in a laboratory model.",
+      "detail": "TB-500 is a fragment of a protein called thymosin β4. In this experiment, only one breakdown product showed a statistically significant effect on gap closure.",
       "refs": [
         "fragment",
         "tb"
       ]
     },
     "cjc-1295": {
-      "summary": "Mimics a natural signal that tells the pituitary gland to release growth hormone.",
-      "detail": "The “No DAC” label refers to a version without the drug affinity complex. Researchers distinguish it from longer-acting forms, and the name alone cannot confirm a vial’s contents.",
+      "summary": "Researchers study how CJC-1295 mimics the signal that tells the pituitary gland to release growth hormone.",
+      "detail": "“No DAC” means the name refers to a form without the drug affinity complex, a modification designed to prolong activity. The FDA review discusses why the different names matter when comparing studies.",
       "refs": [
         "cjc",
         "ghrh"
       ]
     },
     "ipamorelin": {
-      "summary": "Activates the ghrelin receptor, which can trigger the release of growth hormone.",
-      "detail": "Researchers have studied how selectively ipamorelin stimulates growth hormone compared with other hormones released by the pituitary gland.",
+      "summary": "Ipamorelin activates the receptor for ghrelin, a hormone that can prompt the pituitary gland to release growth hormone.",
+      "detail": "In cell and animal studies, researchers compared the release of growth hormone with that of other pituitary hormones to see how selective this signal was.",
       "refs": [
         "ipa",
         "ghrelin"
       ]
     },
     "sermorelin": {
-      "summary": "Triggers the pituitary gland to release growth hormone by copying part of a natural hormone.",
-      "detail": "Sermorelin copies the first 29 amino acids of growth hormone–releasing hormone. Researchers can measure the pituitary’s response by tracking the growth hormone it releases.",
+      "summary": "Scientists use sermorelin to study how the pituitary gland responds to a signal for growth hormone release.",
+      "detail": "Sermorelin copies the first 29 amino acids of growth hormone–releasing hormone. Researchers measure how much growth hormone the pituitary releases in response.",
       "refs": [
         "sermorelin",
         "ghrh"
       ]
     },
     "mots-c": {
-      "summary": "A mitochondrial peptide studied in mice for its role in how muscle responds to insulin.",
-      "detail": "Mouse studies link MOTS-c to changes in insulin sensitivity. Cell studies also connect it to AMPK, a protein that helps cells respond to changes in available energy.",
+      "summary": "In mice, scientists studied how MOTS-c affects the way muscles respond to insulin.",
+      "detail": "MOTS-c is a short peptide encoded in mitochondrial DNA. In cell studies, researchers linked it to AMPK, a protein that helps cells respond to changes in available energy.",
       "refs": [
         "mots",
         "ampk"
       ]
     },
     "pt-141": {
-      "summary": "Activates melanocortin receptors in the brain and skin. Researchers have studied its role in sexual desire.",
-      "detail": "Bremelanotide acts on several receptor types. One influences skin pigmentation. The precise mechanism linking receptor activity to changes in sexual desire remains unclear.",
+      "summary": "PT-141, also called bremelanotide, activates receptors in the brain and skin that respond to signals called melanocortins.",
+      "detail": "Clinical studies examined sexual desire. How the brain’s response to these signals relates to changes in desire remains unclear. A separate receptor is involved in skin pigmentation.",
       "refs": [
         "pt",
         "desire"
       ]
     },
     "selank": {
-      "summary": "In rats, Selank changed the activity of genes involved in GABA signaling, which helps quiet nerve activity.",
-      "detail": "The study measured gene activity in the brain’s frontal cortex. That finding alone cannot establish an effect on anxiety in people.",
+      "summary": "In rats, researchers studied whether Selank changes how brain cells respond to GABA, a signal that quiets nerve activity.",
+      "detail": "The study measured changes in gene activity in the frontal cortex. Those changes alone cannot tell us how Selank affects anxiety in people.",
       "refs": [
         "selank",
         "gaba"
       ]
     },
     "semax": {
-      "summary": "In rats, Semax raised levels of BDNF, a protein involved in how nerve cells adapt.",
-      "detail": "Researchers measured the change in the hippocampus, a brain region involved in memory. The study did not test whether Semax improves human memory.",
+      "summary": "Scientists studied how Semax affects BDNF, a protein that helps nerve cells adapt, in a region of the rat brain linked to memory.",
+      "detail": "Researchers found higher BDNF levels in the hippocampus. The experiment did not measure memory in people.",
       "refs": [
         "semax",
         "bdnf"
       ]
     },
     "snap-8": {
-      "summary": "A cosmetic peptide studied for how it may influence nerve signals linked to facial expression lines.",
-      "detail": "Researchers have proposed that SNAP-8 affects the release of acetylcholine, a chemical messenger involved in muscle contraction. Studies of multi-ingredient cosmetics cannot isolate its contribution.",
+      "summary": "Cosmetic researchers have studied SNAP-8 in formulas designed to reduce the appearance of expression lines.",
+      "detail": "SNAP-8 is also called acetyl octapeptide-3. A clinical study measured changes in skin texture and wrinkles using a product with several active ingredients. It could not isolate the effect of SNAP-8.",
       "refs": [
-        "snap"
+        "snap",
+        "cosmetics"
       ]
     },
     "kpv": {
-      "summary": "In lab studies, KPV reduced inflammatory signals in immune cells and cells lining the intestine.",
-      "detail": "Researchers found that a transport protein called PepT1 helps cells take up KPV. They also studied its effects on intestinal inflammation in mice.",
+      "summary": "Scientists study how KPV enters intestinal cells and affects the chemical signals that drive inflammation.",
+      "detail": "In laboratory studies, a protein called PepT1 helped carry KPV into cells. Researchers saw less inflammatory signaling in intestinal and immune cells and also studied intestinal inflammation in mice.",
       "refs": [
         "kpv"
       ]
     },
     "glutathione": {
-      "summary": "A naturally occurring antioxidant that helps cells neutralize reactive molecules such as peroxides.",
-      "detail": "Cells use glutathione to help enzymes break down peroxides. This process protects cell components from oxidative damage.",
+      "summary": "Cells use glutathione, a naturally occurring antioxidant, to break down reactive molecules that can damage cell structures.",
+      "detail": "A review of cell biology describes how glutathione works with enzymes to neutralize peroxides, a group of reactive molecules.",
       "refs": [
         "gsh"
       ]
     },
     "semaglutide": {
-      "summary": "Activates GLP-1 receptors, helping the pancreas release insulin when blood glucose rises.",
-      "detail": "It also reduces the release of glucagon when glucose is high. Glucagon is a hormone that signals the liver to release glucose.",
+      "summary": "Semaglutide mimics a hormone called GLP-1. Its signal helps the pancreas release insulin when blood sugar rises.",
+      "detail": "Clinical pharmacology studies also describe a drop in glucagon release when blood sugar is high. Glucagon tells the liver to release glucose.",
       "refs": [
         "sema",
         "glucagon"
       ]
     },
     "tirzepatide": {
-      "summary": "Activates two hormone receptors, GIP and GLP-1, that help regulate insulin release after meals.",
-      "detail": "Both pathways help the pancreas respond to rising blood glucose. Tirzepatide also affects glucagon release and slows the rate at which food leaves the stomach.",
+      "summary": "Tirzepatide activates receptors for two hormones, GIP and GLP-1, that help the pancreas respond to rising blood sugar.",
+      "detail": "Clinical studies describe how both signals affect insulin release. Researchers have also measured changes in glucagon release and the speed at which food leaves the stomach.",
       "refs": [
         "tirz"
       ]
     },
     "retatrutide": {
-      "summary": "Activates GIP, GLP-1 and glucagon receptors, three targets studied in blood glucose and weight regulation.",
-      "detail": "The glucagon receptor is the additional target compared with tirzepatide. Researchers study the combined effect of all three signals on metabolism.",
+      "summary": "Researchers study how retatrutide affects metabolism by activating receptors for three hormones, GIP, GLP-1 and glucagon.",
+      "detail": "Clinical trials have measured changes in blood sugar and body weight. The glucagon receptor is the third target that distinguishes retatrutide from tirzepatide.",
       "refs": [
         "reta",
         "tirz"
       ]
     },
     "klow-80": {
-      "summary": "Combines the three GLOW ingredients with KPV, a peptide studied for its effects on inflammation.",
-      "detail": "KLOW contains GHK-Cu, BPC-157, TB-500 and KPV. Researchers study how the first three affect tissue repair and how KPV changes inflammatory signals in cells.",
+      "summary": "KLOW-80 combines GHK-Cu, BPC-157, TB-500 and KPV. Separate studies examine collagen, cell movement and inflammation.",
+      "detail": "KPV is the added ingredient compared with GLOW-70. Scientists have studied its effects on inflammatory signals in cells. The cited studies did not test the four ingredients together.",
       "refs": [
         "kpv",
         "copper",
@@ -224,8 +229,8 @@
       ]
     },
     "glow-70": {
-      "summary": "Combines three peptides studied separately for collagen production and cell movement during tissue repair.",
-      "detail": "GHK-Cu research looks at collagen production. BPC-157 and TB-500 studies examine how cells move and close gaps in laboratory models.",
+      "summary": "GLOW-70 combines GHK-Cu, BPC-157 and TB-500. Researchers have studied these ingredients separately in models of tissue repair.",
+      "detail": "GHK-Cu studies measured collagen production. BPC-157 and TB-500 studies looked at cell movement and gap closure. These experiments do not show how the three ingredients interact.",
       "refs": [
         "copper",
         "bpc",
@@ -233,16 +238,16 @@
       ]
     },
     "bpc-tb-5-5": {
-      "summary": "Pairs two peptides studied separately for how cells move during tissue repair.",
-      "detail": "BPC-157 studies have tracked tendon cells moving in culture. TB-500 studies have compared the fragment with its breakdown products in wound closure tests. These studies did not test the combination.",
+      "summary": "Researchers have studied BPC-157 and TB-500 separately to see how cells move and close gaps in laboratory models.",
+      "detail": "One study tracked tendon cells exposed to BPC-157. A separate experiment compared TB-500 with its breakdown products. Neither experiment tested this blend.",
       "refs": [
         "bpc",
         "tb"
       ]
     },
     "cjc-ipamorelin": {
-      "summary": "Combines two peptides that signal the pituitary gland to release growth hormone through different pathways.",
-      "detail": "CJC mimics growth hormone–releasing hormone (GHRH). Ipamorelin acts on the ghrelin receptor.",
+      "summary": "This blend pairs two peptides studied separately for the different signals they use to trigger growth hormone release.",
+      "detail": "CJC mimics growth hormone–releasing hormone. Ipamorelin activates the receptor for ghrelin. The studies describe each signal separately and cannot predict the effect of combining them.",
       "refs": [
         "cjc",
         "ghrh",

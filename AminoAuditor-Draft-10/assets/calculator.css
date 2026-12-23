@@ -1,0 +1,48 @@
+/* Shared between the lab tool and the expandable Peptides panel. */
+.lab-tool{padding:0;border-bottom:var(--rule);scroll-margin-top:8px}
+.lab-tool summary,.lab-bar,.lab-answer label,.lab-reset,.lab-entry label{font:700 12px/1.4 var(--mono);letter-spacing:.04em;text-transform:uppercase}
+.lab-tool summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px var(--pad);background:#edede7}
+.lab-tool summary::-webkit-details-marker{display:none}
+.lab-tool summary:hover{background:#e3f6ef}
+.lab-tool summary:after{content:"+";font-size:22px;line-height:1}
+.lab-tool[open] summary{border-bottom:var(--line)}
+.lab-tool[open] summary:after{content:"−"}
+.lab-interior{padding:clamp(18px,3vw,36px) var(--pad)}
+#lab-math:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:var(--rule)}
+.lab-inputs,.lab-answer{padding:clamp(18px,2.5vw,32px);min-width:0}
+.lab-bar,.lab-answer label{display:flex;align-items:center;justify-content:space-between;min-height:26px}
+.lab-bar{border-bottom:var(--line);padding-bottom:12px}
+.lab-reset{min-height:40px;padding:0 8px;margin:-7px -8px -7px 0;background:none;border:0;text-decoration:underline;text-underline-offset:4px}
+.lab-entry{margin-top:20px}
+.lab-entry label{display:block;margin-bottom:7px}
+.lab-field{display:flex;min-width:0;border:var(--rule);background:white}
+.lab-field:focus-within{outline:2px solid #1e40ff;outline-offset:2px}
+.lab-field:has([aria-invalid=true]){outline:2px solid #cf3517}
+.lab-field :is(input,select){border-radius:0;border:0;background:transparent;font:600 20px/1.2 var(--mono);min-width:0;color:var(--ink);min-height:50px;padding:10px 14px}
+.lab-field input{width:100%;outline:none}
+.lab-field input::placeholder{color:#777a75;font-weight:400}
+.lab-field select{cursor:pointer;background:#edede7;border-left:var(--rule);flex:0 0 88px;font-size:16px;padding-inline:12px}
+#lab-error{margin-top:16px;font-size:15px;color:#a52e0b}
+.lab-answer{background:var(--ink);color:#f5f5f0;display:flex;flex-direction:column;justify-content:space-between}
+.lab-answer label{color:var(--mint);gap:12px}
+.lab-answer label:after{content:"";width:46px;height:14px;background:repeating-linear-gradient(90deg,var(--mint) 0 2px,transparent 2px 5px,var(--mint) 5px 6px,transparent 6px 10px)}
+#lab-result{display:block;margin:24px 0;font:600 clamp(16px,1.6vw,22px)/1.4 var(--mono);overflow-wrap:anywhere}
+#lab-result span{display:block}
+#lab-result span:first-child b{font:720 clamp(30px,3.6vw,50px)/1.15 Unbounded,Arial,sans-serif;letter-spacing:-.045em}
+#lab-result.ready span:first-child b{color:var(--mint)}
+#lab-result span+span{margin-top:12px;color:#d9dad5}
+#lab-formula{border-top:1px solid #474a48;padding-top:16px;font:500 14px/1.5 var(--mono);color:#cccfca;overflow-wrap:anywhere}
+.lab-notice{margin-top:18px;color:#444741;font-size:14px;max-width:80ch}
+@media(max-width:700px){
+ #lab-math:not([hidden]){grid-template-columns:minmax(0,1fr)}
+ .lab-field :is(input,select){min-height:45px}
+ .lab-entry{margin-top:14px}
+ #lab-result{margin:14px 0 18px}
+ #lab-formula{padding-top:12px;font-size:13px}
+ .shell:has(section.lab-tool) .lead{padding-block:20px}
+ .shell:has(section.lab-tool) h1{font-size:clamp(22px,6.7vw,34px);margin-block:9px}
+}
+.lab-answer{container-type:inline-size}
+#lab-result span:first-child b{font-size:clamp(26px,11cqi,50px)}
+#lab-result.long span:first-child b{font-family:var(--mono);font-size:clamp(18px,8.2cqi,36px)}
+#lab-result.long span:first-child{font-size:15px}

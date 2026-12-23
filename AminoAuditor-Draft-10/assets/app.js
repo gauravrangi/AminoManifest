@@ -24,9 +24,11 @@ const details=['Copper tripeptide-1','Thymosin β4 (17–23) · Ac-LKKTETQ','Mod
 const returning=new Set();let saved=new Set(),only=false,table=false,first=false;
 try{saved=new Set(JSON.parse(localStorage.getItem('am-spectrum-02-stars')||'[]'))}catch{}
 products.forEach((p,i)=>{p.i=i;p.j=0;p.packs=p.mg.map(m=>m+' mg');if(!i)p.packs.unshift('30 mL','60 mL');if(i===6)p.name='PT-141';
+ // Preserve package indices used by saved manifests and share links.
+ p.available=p.packs.map((size,j)=>({size,j})).filter(({size})=>offersBySize.some(q=>q.product===p.key&&q.size===size));
  p.initial=p.j=p.packs.indexOf(p.defaultSize);
  if(p.j<0||!offersBySize.some(q=>q.product===p.key&&q.size===p.defaultSize&&q.state==='listed')){
-  p.initial=p.j=Math.max(0,p.packs.findIndex(size=>offersBySize.some(x=>x.product===p.key&&x.size===size&&x.state==='listed')));
+  p.initial=p.j=p.available.find(({size})=>offersBySize.some(x=>x.product===p.key&&x.size===size&&x.state==='listed'))?.j??p.available[0]?.j??0;
  }
 });
 const money=c=>c==null?'—':'$'+(c/100).toFixed(2),norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,''),pack=p=>p.packs[p.j],desc=p=>details[p.i]+' · '+(!p.i&&p.j<2?'1% serum · '+pack(p):pack(p)),icon=n=>`<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -47,8 +49,12 @@ function terms(o){
  if(o.tiered)return '30% off single vials on the first order, 10% on repeats'+(o.useFirst?' · First order selected':' · Repeat order selected');
  return o.discount+'% off'+(o.firstOnly?' · First order only':'');
 }
+function offerFlag(o){
+ return o.note==='Backorder'?'Backorder':o.note?.startsWith('BOGO pair')?'BOGO pair':'';
+}
 function shortTerms(o){
  if(o.out)return 'Sold out';
+ if(o.discount==null)return 'Rate unknown';
  if(o.automatic)return o.applies?'10% auto':'1st >$200';
  if(o.tiered)return o.useFirst?'30% first':'10% repeat';
  return '';
@@ -57,12 +63,12 @@ function quoteLabel(o){
  return o.est==null?'list price, discount unconfirmed':o.automatic||o.tiered?terms(o):'after code';
 }
 function priceNote(o){
- const text=shortTerms(o);
+ const text=[offerFlag(o),shortTerms(o),o.reviewed?'':'Dec 20'].filter(Boolean).join('<br>');
  return text?`<small class="quoteNote">${text}</small>`:'';
 }
 
-function trackedVendor(url,slug,p){
- const params=new URLSearchParams({v:slug,p:p?.key||'',s:p?pack(p):'',u:url});
+function trackedVendor(url,slug,p,via='partner'){
+ const params=new URLSearchParams({v:slug,p:p?.key||'',s:p?pack(p):'',u:url,via});
  const landing=globalThis.aaMeasure?.campaign() ?? new URLSearchParams();
  for(const key of ['utm_source','utm_medium','utm_campaign']){
   if(landing.get(key))params.set(key,landing.get(key).slice(0,200));
@@ -72,11 +78,11 @@ function trackedVendor(url,slug,p){
 }
 // Keep size-specific product URLs separate from the store's general affiliate link.
 function destination(p,o,page){
- const order=page==='manifest';
+ const order=page==='manifest'||page==='partner';
  if(order && (o.product!==p.key || o.size!==pack(p) || !selectable(o)))return '';
  const url=order?(o.order_url||o.storeUrl):o.storeUrl;
  if(!url || !url.startsWith('https://'))return '';
- return trackedVendor(url,o.slug,p);
+ return trackedVendor(url,o.slug,p,page);
 }
 function vendorLink(p,o,page,body){
  return `<a href="${destination(p,o,page)}" target="_blank" rel="noopener noreferrer sponsored" class="vendor-link" aria-label="Visit ${o.store} for ${p.name}, ${pack(p)}">${body}</a>`;
@@ -106,7 +112,7 @@ function priceTable(p){
  if(picked&&!items.includes(picked))items[2]=picked;
  const menu=offers.length>3?`<span class="vendorMenu">All ${offers.length}${icon('down')}
  <select data-all-vendors="${p.i}" aria-label="Choose from all ${offers.length} vendors for ${p.name} ${pack(p)}">
- ${offers.map(o=>`<option value="${o.vendor}" ${o===picked?'selected':''}>${o.store} — ${money(unitPrice(o))}${shortTerms(o)?' · '+shortTerms(o):o.est==null?' list':' after code'}${o.note==='Backorder'?' · Backorder':''}</option>`).join('')}</select></span>`:'';
+ ${offers.map(o=>`<option value="${o.vendor}" ${o===picked?'selected':''}>${o.store} — ${money(unitPrice(o))}${shortTerms(o)?' · '+shortTerms(o):o.est==null?' list':' after code'}${offerFlag(o)?' · '+offerFlag(o):''}</option>`).join('')}</select></span>`:'';
  const rows=items.map(o=>{
   const enabled=selectable(o);
   const name=enabled?`<div class="offerPick"><label><input type="radio" name="pick-${sku(p)}" data-pick="${p.i}" value="${o.vendor}" ${o===picked?'checked':''} aria-label="${o.store} for ${p.name} ${pack(p)}, ${money(unitPrice(o))} ${quoteLabel(o)}"><span>${o.store}</span></label>${vendorLink(p,o,'cards',outIcon)}</div>`:vendorLink(p,o,'cards',o.store);
@@ -146,11 +152,12 @@ $('cards').addEventListener('change',e=>{
 });
 
 function packages(p,compact=false){
- if(p.packs.length===1){
+ if(!p.available.length)return '';
+ if(p.available.length===1){
   if(compact)return `<span class="singleSize">${pack(p)}</span>`;
   return `<span class="sizes"><span class="size">${pack(p)}</span></span>`;
  }
- return `<div class="sizes${p.packs.length>=4?' wideSizes':''}" role="group" aria-label="${p.name} package">${p.packs.map((v,j)=>`<button class="size" data-pack="${p.i}" data-j="${j}" aria-pressed="${p.j===j}">${v}</button>`).join('')}</div>`
+ return `<div class="sizes${p.available.length>=4?' wideSizes':''}" role="group" aria-label="${p.name} package">${p.available.map(({size:v,j})=>`<button class="size" data-pack="${p.i}" data-j="${j}" aria-pressed="${p.j===j}">${v}</button>`).join('')}</div>`
 }
 const mw=['403.9','889.0','3367.9','711.9','3357.9','2174.6','1025.2','751.9','813.9','1075.2','342.4','307.3','4113.6','4813.5','4731.3'];
 const signals=['#00F0B5','#FF5733','#1E40FF'];
@@ -210,6 +217,9 @@ tray.addEventListener('close',()=>{if(tray.open)return;$('drawerFeedback').repla
 function storePage(p,o){
  return `<a class="outpost" rel="noopener noreferrer sponsored" target="_blank" href="${destination(p,o,'dossier')}" aria-label="Visit ${o.store}">Visit store ${icon('right')}</a>`;
 }
+function priceDate(o){
+ return o?.reviewed ? new Date(o.reviewed+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}):'Dec 20, 2026';
+}
 function entry(p,o,k){
  const winner=k===0&&o.est!=null;
  const status=o.out?'Sold out':o.note==='Backorder'?'Backorder':o.state==='login'?'Sign in for price':'Listed';
@@ -219,7 +229,7 @@ function entry(p,o,k){
  <div><span class="micro">${o.automatic?'Referral code':'Code'}</span>${stamp(o)}
  <span class="terms">${terms(o)}</span></div>
  <div><span class="micro">After code</span>${o.est==null?'—':estimate(p,o)}</div></div>
- <div class="offer-end"><span class="log">${o.note&&o.note!=='Backorder'?o.note+' · ':''}Dec 20, 2026</span>${storePage(p,o)}</div></section>`;
+ <div class="offer-end"><span class="log">${o.note&&o.note!=='Backorder'?o.note+' · ':''}${priceDate(o)}</span>${storePage(p,o)}</div></section>`;
 }
 
 // One saved vendor per product and package. Unsubmitted card choices stay separate.
@@ -393,16 +403,17 @@ function packageLine(line,many=false){
  const {p,qty,o}=line, ready=selectable(o), savedRow=existing(p);
  const orderUrl=ready?destination(p,o,'manifest'):'';
  const key=visitKey(line),seen=visitedItems.has(key);
- const label=many&&o.direct?p.name:o.store;
+ const label=o.direct?(many?p.name:o.store):o.store+' store';
+ const missing=!p.available.some(x=>x.j===p.j);
  return `<div class="mfRow" style="--signal:${colors[p.i]}">
  <div class="mfName">${images[p.num]?`<img src="${images[p.num]}" alt="">`:''}
  <div><strong>${p.name}</strong><span>${pack(p)} × ${qty}${o.note?' · '+o.note:''}</span></div></div>
  <div class="mfPrice">${money(line.amount)}<small>${ready?money(unitPrice(o))+(o.est==null?' list':' each'):'Unavailable'}</small></div>
  <div class="mfControls">
- ${p.packs.length>1?`<select class="mfSelect" aria-label="Package for ${p.name} ${pack(p)}" data-resize="${sku(p)}">${p.packs.map((item,j)=>`<option value="${j}" ${j===p.j?'selected':''} ${savedRow&&!canResize(savedRow,j)?'disabled':''}>${item}</option>`).join('')}</select>`:`<span class="mfFixed">${pack(p)}</span>`}
+ ${p.available.length>1||missing?`<select class="mfSelect" aria-label="Package for ${p.name} ${pack(p)}" data-resize="${sku(p)}">${missing?`<option selected disabled value="${p.j}">${pack(p)} · Unavailable</option>`:""}${p.available.map(({size:item,j})=>`<option value="${j}" ${j===p.j?'selected':''} ${savedRow&&!canResize(savedRow,j)?'disabled':''}>${item}</option>`).join('')}</select>`:`<span class="mfFixed">${pack(p)}</span>`}
  <div class="mfQty"><button data-minus="${sku(p)}" aria-label="Decrease ${p.name} ${pack(p)}" ${qty<=1?'disabled':''}>−</button><span>${qty}</span><button data-plus="${sku(p)}" aria-label="Increase ${p.name} ${pack(p)}" ${qty>=99?'disabled':''}>+</button></div>
  <button class="mfDel" data-remove="${sku(p)}" aria-label="Remove ${p.name} ${pack(p)}">Remove</button></div>
- ${orderUrl?`<a class="mfGo" href="${orderUrl}" rel="noopener noreferrer sponsored" target="_blank"
+ ${orderUrl?`<span class="mfFeedback">${o.direct?'Confirm '+pack(p)+' on the product page.':'Find '+p.name+' '+pack(p)+' on the store site.'}</span><a class="mfGo" href="${orderUrl}" rel="noopener noreferrer sponsored" target="_blank"
  data-order-product="${key}" data-promo="${o.code}" data-visited="${seen}" aria-label="Copy ${o.code} and open ${p.name} ${pack(p)} at ${o.store} in a new tab">
  <span>Copy code &amp; open ${label}</span>${outIcon}</a>
  <span class="mfFeedback" role="status">${seen?'Opened in a new tab':''}</span>`:''}
@@ -597,7 +608,7 @@ function evidencePage(p){
  <h3>Batch documentation</h3><p>There are no lot numbers or certificates of analysis (COAs) attached to this package. Product artwork does not establish batch identity.</p>
  <div class="dEvidence"><b>0 / ${prices(p).length}</b><span>Vendors with a matching lot report</span></div>
  ${prices(p).map(o=>`<details class="dLot"><summary>${o.store}<span>No report</span>${icon('down')}</summary>
- <dl>${infoPair('Package',fullPack(p))}${infoPair('Lot number','Not supplied')}${infoPair('COA / lab','Not supplied')}${infoPair('Price source',evidenceSource(o))}${infoPair('Catalog snapshot','Dec 20, 2026')}</dl>
+ <dl>${infoPair('Package',fullPack(p))}${infoPair('Lot number','Not supplied')}${infoPair('COA / lab','Not supplied')}${infoPair('Price source',evidenceSource(o))}${infoPair('Price snapshot',priceDate(o))}</dl>
  ${storePage(p,o)}</details>`).join('')}
  <p>A matching report would need to identify the same product and lot. No report means the batch is unverified.</p></section>`
 }
@@ -606,7 +617,7 @@ function historyPage(p){
  const best=prices(p).find(o=>o.est!=null);
  return `<section class="dSheet"><h3>Price history</h3>
  <p>Only one catalog snapshot is available for ${pack(p)}.</p>
- <dl>${infoPair('Dec 20, 2026',best?money(best.est)+' · '+best.store:'No estimate')}</dl></section>`;
+ <dl>${infoPair(priceDate(best),best?money(best.est)+' · '+best.store:'No estimate')}</dl></section>`;
 }
 
 function dossier(p,page='offers'){
@@ -617,7 +628,7 @@ function dossier(p,page='offers'){
  const panel=page==='identity'?identityPage(p):page==='history'?historyPage(p):page==='evidence'?evidencePage(p):
  (list.length?list.map((o,k)=>entry(p,o,k)).join(''):'<p class="note">No matching offers for this size.</p>')+'<p class="note">A dash means no confirmed discount or no public price. Estimates use one code, exclude shipping and tax, and do not count free units. Check eligibility at checkout. We may earn a commission.</p>';
  $('offerdata').innerHTML=`<div class="record"><div class="micro"><b>SPEC // ${p.num}</b><span>${shape(p)} · USD</span></div>
- <h2 id="offer-name">${p.name}</h2><div class="descr">${desc(p)}</div><p class="dResearch"></p>${p.packs.length>1?packages(p):""}</div>
+ <h2 id="offer-name">${p.name}</h2><div class="descr">${desc(p)}</div><p class="dResearch"></p>${p.available.length>1?packages(p):""}</div>
  <div class="dBest"><div><span class="micro">${best?(best.est==null?'List price':best===list[0]?'Lowest est.':'Selected')+' · '+best.store:'No estimate'}</span><b>${money(best?unitPrice(best):null)}</b></div>${actionButton(p)}</div>
  <div class="aa-share"><a class="aa-record" href="/peptides/${p.key}/">Full comparison ↗</a>
  <button type="button" data-share aria-live="polite">Copy link</button></div>
@@ -705,16 +716,17 @@ $('catalogSearch').onsubmit=e=>{
 // A direct partner preview shares the same catalog and price rules as the cards.
 function partnerListing(){
  const v=vendorById.get(17);
+ if(!v)return '<p>This listing is unavailable.</p>';
  const offers=offersBySize.filter(q=>q.vendor===v.id);
  const ordered=products.flatMap(product=>offers.filter(q=>q.product===product.key)
    .sort((a,b)=>parseFloat(a.size)-parseFloat(b.size)).map(q=>({q,product})));
  const rows=ordered.map(({q,product})=>{
   const price=rate=>money(Math.round(q.cents*(100-rate)/100));
   const label=(q.note?.startsWith('PEP-')?product.name+' ('+q.note.split(' ')[0]+')'[0]:product.name)+' · '+q.size;
-  const link=q.state==="out"?label:vendorLink({...product,j:product.packs.indexOf(q.size)},quote(q,v),"manifest",label);
+  const link=q.state==="out"?label:vendorLink({...product,j:product.packs.indexOf(q.size)},quote(q,v),"partner",label);
   return `<tr><td>${link}${q.state==='out'?'<span class="stock">Sold out</span>':''}</td><td>${money(q.cents)}</td><td>${q.state==='out'?'—':price(v.first_single_pct)}</td><td>${q.state==='out'?'—':price(v.buyer_discount_pct)}</td></tr>`;
  }).join('');
- return `<p class="micro">Research peptides · US / USD · Dec 20, 2026</p>
+ return `<p class="micro">Research peptides · US / USD · See dossier for price dates</p>
  <p>Use <strong>${v.affiliate_code}</strong> for 30% off single vials on a first order and 10% off repeat orders. Estimates exclude shipping and tax. Other promotions are excluded.</p>
  <h3>Single-vial prices</h3><p>We may earn a commission from these links or codes.</p>
  <table class="partnerRows"><thead><tr><th>Product</th><th>List</th><th>First</th><th>Repeat</th></tr></thead><tbody>${rows}</tbody></table>
@@ -747,7 +759,8 @@ function focusPackage(){
  const match=/^#package-([0-9]{2})-([0-9]+)$/.exec(location.hash);
  if(!match)return;
  const item=products.find(p=>p.num===match[1]), index=Number(match[2]);
- if(!item?.packs[index])return;
+ if(!item)return;
+ if(!item.available.some(opt=>opt.j===index)){ $('slot-'+item.num)?.scrollIntoView({block:'start'});return; }
  item.j=index;
  draw();
  $('slot-'+item.num)?.scrollIntoView({block:'start'});

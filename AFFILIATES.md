@@ -1,138 +1,63 @@
-# AminoAuditor affiliate tracking
+# Affiliate dashboard and reporting
 
-**Upgrading the live site?** Follow [LAUNCH.md](LAUNCH.md) first. Reuse the existing D1 binding, database and admin secret. The original initial setup instructions below are for a new installation only.
+## What counts
 
-This build targets the AminoManifest repository. The Worker remains `aminomanifest`. Keep the public directory at `AminoAuditor-Draft-10`. The Worker, schema, scripts, tests and secrets belong outside that directory.
+- Raw clicks include all accepted redirects, even automated previews. First and repeat counts use a date-only browser cookie that expires at midnight UTC after opt-in. Declined, unclassified and automated activity stay separate. The estimate cannot identify unique people across devices or dates.
+- Redirects validate the vendor and exact destination hostname. With analytics off, logs keep store, time, origin, broad device type and classification. Opt-in permits product, package, placement, URL path, referring origin, country, campaign labels and optional partner click references. The first-party action counter stores daily totals without search text.
+- Logged sales and gross exclude refunded orders. Confirmed earnings use approved and paid commissions. Net profit subtracts recorded expenses from those earnings. Account-wide costs affect the overall total. Vendor profit includes only costs assigned to that vendor. The date basis is the original order date in UTC. A correction can therefore change a previous period.
+- EPC = confirmed earnings divided by raw redirects. Conversion percentage uses logged sales divided by raw redirects. These figures are only as complete as the sales reports.
+- Payouts are actual receipts. A paid status on an order is a partner report and does not create a receipt. Owed uses all confirmed commission less all receipts per vendor across dates. Outstanding sums positive balances. For API compatibility, commission also includes pending entries and balance is the period difference including pending. Use confirmed, owed, outstanding and net_profit for reconciled reporting.
+- A receipt with the same vendor, reference and amount as a confirmed order matches automatically on entry. For a combined payment, enter its reference and every order reference on separate lines. The full sum must match. Corrections release affected matches for review. A refund zeroes the commission and preserves the earlier amounts in the history.
+- Recurring expenses accrue on the original day each month, clamped to the last day of shorter months. Stop dates are inclusive. Use an external expense reference to prevent duplicates. These are internal estimates, not a tax filing.
 
-## 1. Prepare the project
+## Vendor manager
 
-Use Node.js 24 and npm from the repository root. The site is already included in this build.
+Open /admin and expand Vendor manager. The 15 partners have editable standard rates, codes, tracked links, package prices, stock and private commercial terms. Conditional discounts remain fixed for Bench Grade and Peeps & Peps until their rules change in code. Save a draft, then download Export public edits. The exported JSON omits payout and commission terms. Admin saves alone never change the public pages.
 
-## 2. Check locally
+In a clean release checkout, apply the downloaded file. Keep the input outside the public asset folder. Inspect the diff before deploying, especially any changes to prices since the draft was saved. Commit the updated scripts/paused-partners.json if generated. It keeps the package records needed to reactivate paused vendors and belongs outside the public directory.
 
-```bash
-npm install --no-save --package-lock=false wrangler@4.176.0
-node --test tests/affiliate.test.mjs
-npx wrangler deploy --dry-run
+```sh
+node scripts/apply-drafts.mjs ../catalog-changes.json
+node scripts/audit-catalog.mjs
+node scripts/generate.mjs --check
+node scripts/build-manager.mjs --check
+git diff --stat
 ```
 
-The tests run with a temporary Worker, local D1 and a temporary secret. No partner websites are contacted. To try the UI locally, use a new local token. The following creates `.dev.vars` only if it does not already exist.
+Pending and awaiting-signature partners are excluded at build time. On reapproval, export the live draft again. Only the original partner set is supported. Onboard a new partner with an explicit host, product data and referral review. The click allowlist also retains legacy domains for compatibility. Save a changed price only after checking it, since the build records the application date. Draft history is available through the authenticated API.
 
-```bash
-node -e 'const fs=require("node:fs"); if(!fs.existsSync(".dev.vars")) fs.writeFileSync(".dev.vars","ADMIN_TOKEN="+require("node:crypto").randomBytes(32).toString("hex")+"\n",{mode:0o600,flag:"wx"})'
-npx wrangler d1 execute DB --local --file=./schema.sql
-npx wrangler dev --local --ip 127.0.0.1 --port 8787
-```
+## Routes
 
-Open [local admin](http://127.0.0.1:8787/admin) and enter the value from the local file. Use a different token in production. Stop the local server with Ctrl+C.
+Use the secure browser session or an owner Bearer token for /api/admin. Never give that token to a partner. Requests that change data use POST with JSON. CSV import also accepts text/csv. Use UTC for period matching.
 
-## 3. Set up production from your own terminal
+| Path under /api/admin | Use |
+|---|---|
+| GET /metrics?range=30d | today, 7d, 30d, mtd or all |
+| GET /clicks.csv, /conversions.csv, /payouts.csv | Period exports with the same range filter |
+| POST /conversions | vendor, order_ref, order_total_usd, commission_usd, optional status, created_at, peptide, notes and click_ref |
+| POST /payouts | vendor, amount_usd, method, reference, optional created_at and notes. Supply a stable reference for deduplication |
+| POST /import/preview and /import | CSV or JSON with csv, optional vendor and mapping. Preview first. Maximum 500 rows and 2 MiB per request |
+| GET /order?vendor=…&order_ref=… | Current order, revision number and corrections |
+| POST /corrections | vendor, order_ref, current revision, status, reason and optional revised dollar values |
+| POST /match | vendor, reference and orders as newline-separated order IDs |
+| POST /expenses | category, amount_usd, expense_date, optional vendor, description, monthly boolean and reference |
+| POST /expenses/stop | id and end_date |
+| GET /vendors and POST /vendors | Read or stage a complete partner record with its version |
+| GET /vendors/history?vendor=… | Last 50 versions, including private notes |
+| GET /vendors/export | Staged public fields only |
 
-Check the active account before making remote changes. Select the account that already owns `aminomanifest`. If Wrangler lists multiple accounts, run `read -r -p 'Cloudflare account ID: ' CLOUDFLARE_ACCOUNT_ID` and then `export CLOUDFLARE_ACCOUNT_ID` in the same Bash session using that account's ID.
+Use a unique vendor and order reference pair. Import skips duplicates, including a repeated order with an updated status. Use a correction to change that order. Payout methods are Zelle, Bank, Venmo, Cash App, Crypto and Store Credit. Keep medical, payment and customer details out of all free text.
 
-```bash
-npx wrangler login
-npx wrangler whoami
-npx wrangler deployments list --name aminomanifest
-npx wrangler d1 list
-```
+## Optional partner connections
 
-**New database only.** Run once. The config declares the name and binding. This command writes the real database ID into the matching DB binding using Wrangler 4.176.0.
+No partner is enabled by default. First confirm the partner can return a supported click parameter in its reporting. Configure PARTNER_SUBIDS as a JSON mapping from the canonical vendor slug to the agreed parameter name. Only consenting traffic can receive a reference. Existing parameters are preserved. Map the returned UUID to click_ref at import. Match the vendor, order and click before crediting a campaign. A store redirect alone is insufficient evidence of a sale.
 
-```bash
-npx wrangler d1 create aminoauditor-affiliates --binding DB --update-config
-```
+POST /api/admin/webhooks/{vendorSlug} accepts normalized JSON from a trusted adapter. The optional PARTNER_WEBHOOK_KEYS Worker secret is a JSON object keyed by approved slug, with an independent high-entropy bearer secret of at least 32 characters for each enabled vendor. Send the corresponding secret in the Authorization Bearer header. Other vendors stay disabled. A partner portal with a different signing or payload format needs a separate adapter.
 
-**If the database already exists**, skip creation. To pin its ID, run the following block in the original JSON-compatible configuration before making other config changes.
+- event sale uses conversion fields. event payout requires a reference. The URL supplies the vendor.
+- event correction or refund uses order_ref, revision and reason. Supply status for corrections. Revision starts at 0 and subsequent values come from the API. A stale change returns 409.
+- Replayed sales and referenced payouts return inserted=false. Identical corrections return unchanged=true. Use only a controlled sandbox until the full flow is matched to a partner report.
 
-```bash
-npx wrangler d1 list --json | node -e '
-const fs=require("node:fs");
-const file="wrangler.jsonc";
-const config=JSON.parse(fs.readFileSync(file,"utf8"));
-const binding=config.d1_databases.find(x=>x.binding==="DB");
-const found=JSON.parse(fs.readFileSync(0,"utf8")).filter(x=>x.name===binding.database_name);
-if(found.length!==1 || !found[0].uuid || (binding.database_id && binding.database_id!==found[0].uuid)) throw Error("Check the account and database ID");
-binding.database_id=found[0].uuid;
-fs.writeFileSync(file,JSON.stringify(config,null,2)+"\n");'
-```
+## Access and retention
 
-Check the binding and initialize the remote tables. The schema uses `IF NOT EXISTS` and never drops data. If D1 already contains tables with these names, compare their columns first. Reapplying the file does not migrate an incompatible table.
-
-```bash
-npx wrangler d1 info DB
-npx wrangler d1 execute DB --remote --file=./schema.sql
-npx wrangler d1 execute DB --remote --command="SELECT name FROM sqlite_master WHERE type='table' AND name IN ('clicks','conversions','payouts') ORDER BY name"
-npx wrangler secret list --name aminomanifest
-```
-
-**Set the secret.** Generate a fresh random token with at least 32 random bytes, encoded as hex, in your password manager. Save it there and paste it only into Wrangler's interactive prompt. If `ADMIN_TOKEN` already exists, skip the command unless you intend to rotate it. Changing the secret deploys a new Worker version immediately and invalidates existing sessions and scripts using the old value.
-
-```bash
-npx wrangler secret put ADMIN_TOKEN --name aminomanifest
-npx wrangler deploy --dry-run
-```
-
-Keep `ADMIN_TOKEN` out of Git, config files, browser code, CI logs and URLs. The Worker returns 503 on private routes if the secret is missing. Only the D1 UUID, which is a resource identifier, belongs in the committed config.
-
-## 4. Deploy using one route
-
-**GitHub with Cloudflare Workers Builds.** Run this in the checkout only after checking the account, schema and secret. Review the staged files. The last push targets the production branch and can trigger the live build immediately.
-
-```bash
-git add .gitignore wrangler.jsonc schema.sql src tests AFFILIATES.md LAUNCH.md scripts AminoAuditor-Draft-10
-git diff --cached --check
-git diff --cached --stat
-git commit -m "Add private affiliate dashboard and tracked vendor redirects"
-git push origin HEAD:main
-```
-
-If branch protection requires a pull request, use `git push -u origin affiliate-tracking` and merge that branch through GitHub. Keep the build root at the repository root. If the automatic build is active, wait for it to finish. Do not force-push or run a second deployment.
-
-**Direct Worker deployment.** For a standalone build or a repository without automatic deployment, use the following command from the prepared project root.
-
-```bash
-npx wrangler deploy
-```
-
-Keep the same files in the repo for future builds so a later deployment preserves the Worker. Do not upload the changed public folder alone. The frontend needs the new `/go` route.
-
-## 5. Verify
-
-```bash
-curl -sS -o /dev/null -w 'Home %{http_code}\n' https://aminoauditor.com/
-curl -sS -o /dev/null -w 'Login %{http_code}\n' https://aminoauditor.com/admin
-curl -sS -o /dev/null -w 'Private API %{http_code}\n' https://aminoauditor.com/api/admin/metrics
-curl -sS -o /dev/null -w 'Invalid destination %{http_code}\n' 'https://aminoauditor.com/go?v=vng-labs&u=https%3A%2F%2Fexample.invalid'
-```
-
-Expect 200, 200, 401 and 400. Sign in at [the dashboard](https://aminoauditor.com/admin). A real outbound click should appear after refreshing. Every valid GET counts, including test requests and automated traffic. When rolling back, restore the previous Worker and public assets together. The database is independent.
-
-## Data and API
-
-The browser session is signed, host-only, HttpOnly, Secure and SameSite Strict. It expires after eight hours. Sign-out removes this browser's cookie. Trusted backend scripts may send `Authorization: Bearer` followed by a space and the token, over HTTPS. Never expose it to client-side scripts. Browser writes require a same-origin request. The login form limits attempts to ten per minute per client IP per Cloudflare location.
-
-| Method and endpoint | Input and result |
-| --- | --- |
-| GET `/go` | Required `v` and `u`, optional `p`, `s`, `utm_source`, `utm_medium` and `utm_campaign`. Only allowlisted partner HTTPS destinations matching the vendor are valid. |
-| GET `/api/admin/metrics` | `range=today`, `7d`, `30d` (default), or `all`. Returns totals, leaderboard, product breakdown and daily clicks. |
-| POST `/api/admin/conversions` | JSON with `vendor`, `order_ref`, `order_total_usd`, `commission_usd` and optional `created_at`, `peptide`, `status`, `notes`. |
-| POST `/api/admin/payouts` | JSON with `vendor`, `amount_usd`, `method` and optional `created_at`, `reference`, `notes`. |
-| POST `/api/admin/import/preview` | CSV or JSON containing `csv`. Returns column names, detected mapping, sample and row count. No writes. |
-| POST `/api/admin/import` | Send `text/csv` and optional `?vendor=` or JSON with `csv`, optional fallback `vendor` and optional `mapping` of conversion field names to zero-based column indices. Use -1 to omit a column. |
-| GET `/api/admin/clicks.csv` and `/api/admin/conversions.csv` | Authenticated CSV downloads with the same range parameter. Formula-like text receives a leading apostrophe for spreadsheet safety. |
-
-Sales status accepts `pending`, `approved` or `paid`. The source is assigned by the server. Payout methods are Zelle, Bank, Venmo, Cash App, Crypto and Store Credit. Use an opaque order or payout reference, without any customer details. Duplicate order references per vendor are skipped on import and return 409 for individual submissions. Payout retries are deduplicated only when a reference is provided. A repeat CSV does not overwrite previous amounts or statuses.
-
-CSV imports support UTF-8 comma, semicolon or tab-separated exports, quoted values and multiline notes. Use up to 500 orders and 1 MiB per form upload. Select columns for the order reference, order total and commission. Choose the vendor column or a fallback vendor. Check preselected fields against each portal's meaning. Exclude cancelled or refunded sales and convert amounts to USD before importing. Use ISO dates or MM/DD/YYYY. Missing dates use the current UTC time. An invalid row rejects the batch.
-
-```csv
-vendor,peptide,order_ref,order_total_usd,commission_usd,status,created_at
-vng-labs,ghk-cu,example-101,100.00,15.00,approved,2026-12-01
-```
-
-The period is based on UTC calendar dates. Conversion rate equals logged orders divided by clicks. EPC equals all logged commissions divided by clicks. Both are zero without clicks. A sale marked paid is a status update in the source report. Enter actual payouts once in the separate payout ledger. Vendor balance equals all recorded commission minus payouts received in the period. Pending payout sums positive balances so a credit from one vendor does not offset another. Use All time for outstanding balances.
-
-The tracker retains the redirect time, store, destination origin and broad device class. Opt-in enables package, destination path, origin-only referrer, campaign labels, country and partner attribution. Links use `noreferrer`. See [the rollout and privacy notes](LAUNCH.md) for the new tables and optional endpoints.
-
-See [Workers static assets](https://developers.cloudflare.com/workers/static-assets/binding/), [Wrangler D1](https://developers.cloudflare.com/workers/wrangler/commands/d1/), [Worker secrets](https://developers.cloudflare.com/workers/wrangler/commands/workers/#secret-put).
+Keep the owner token in the Worker secret store. Limit database and backup access to approved operators. Record a retention decision for raw redirects, sale references and accounting records separately. No destructive cleanup job is enabled. For an access or deletion request, verify the request privately, identify relevant records with the minimum information needed and document the outcome, including affected exports and partner systems. Align the published policy with the owner's final retention decision.

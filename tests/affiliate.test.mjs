@@ -11,7 +11,7 @@ import { runInNewContext } from 'node:vm';
 
 const dir = mkdtempSync(join(tmpdir(), 'aa-worker-'));
 const cli = join(process.cwd(), 'node_modules/wrangler/bin/wrangler.js');
-const token = crypto.randomUUID();
+const token = crypto.randomUUID(), partnerKey=crypto.randomUUID();
 const bearer = { Authorization:'Bearer ' + token };
 const env = { ...process.env, NODE_ENV:'test', WRANGLER_SEND_METRICS:'false', WRANGLER_HIDE_BANNER:'true' };
 for (const k in env) if (/^(CLOUDFLARE_|CF_|ADMIN_TOKEN)/.test(k)) delete env[k];
@@ -37,7 +37,7 @@ before(async()=>{
   }
   writeFileSync(join(dir,'.dev.vars'),'ADMIN_TOKEN='+token+'\n',{mode:0o600});
   const cfg=JSON.parse(file('wrangler.jsonc'));
-  cfg.vars={PARTNER_SUBIDS:{'vng-labs':'subid'}};
+  cfg.vars={PARTNER_WEBHOOK_KEYS:JSON.stringify({'veratis-bio':partnerKey}),PARTNER_SUBIDS:{'vng-labs':'subid'}};
   writeFileSync(join(dir,'wrangler.jsonc'),JSON.stringify(cfg));
   for (let i=0; i<2; i++) run('d1','execute','DB','--local','--file=schema.sql');
   const port = await freePort();
@@ -77,13 +77,13 @@ test('static files and the complete offer matrix preserve vendor destinations an
     const v=vendors.find(v=>v.id===q.vendor);
     const o={...q,slug:v.slug,storeUrl:v.store_url};
     const p={key:q.product,size:q.size};
-    for (const page of ['card','dossier','manifest']){
+    for (const page of ['cards','compare','dossier','manifest']){
       const href=destination(p,o,page);
       if(page==='manifest' && q.state!=='listed'){assert.equal(href,''); continue;}
       const url=new URL(href.replaceAll('&amp;','&'),origin);
       assert.equal(url.pathname,'/go');
       const params=Object.fromEntries(url.searchParams);
-      assert.deepEqual(params,{v:v.slug,p:q.product,s:q.size,u:page==='manifest'?(q.order_url||v.store_url):v.store_url,
+      assert.deepEqual(params,{v:v.slug,p:q.product,s:q.size,via:page,u:page==='manifest'?(q.order_url||v.store_url):v.store_url,
         utm_source:'qa_test',utm_medium:'email',utm_campaign:'a-b'});
     }
   }
@@ -247,6 +247,8 @@ test('optional partner pilot, consent, campaign matching, CSV, mismatches and re
 test('generated sitemap and all catalog pages resolve as canonical HTML',async()=>{
   const xml=await (await get('/sitemap.xml')).text();
   const urls=[...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
+  const titles=new Set(),descriptions=new Set();
+  assert(urls.includes('https://aminoauditor.com/calculator/'));
   assert.equal(new Set(urls).size,urls.length);
   assert.equal(urls.filter(url=>url.includes('/peptides/')).length,20);
   assert.equal(urls.filter(url=>url.includes('/vendors/')).length,16);
@@ -257,6 +259,34 @@ test('generated sitemap and all catalog pages resolve as canonical HTML',async()
     const html=await res.text();
     assert(html.includes('rel="canonical" href="'+canonical+'"'),path);
     assert.equal((html.match(/<h1\b/g)||[]).length,1);
+    assert(html.includes('href="/calculator/"'),path);
+    if (path==='/calculator/' || path==='/peptides/') {
+      assert(html.includes('id="lab-math"'));
+      for(const ext of ['css','js']){
+        const asset=html.match(new RegExp('/assets/calculator[.]'+ext+'[?]v=[0-9a-f]{12}'));
+        assert(asset);
+        assert.equal((await get(asset[0])).status,200);
+      }
+    }
+    const title=html.match(/<title>([^<]+)<\/title>/)?.[1];
+    const description=html.match(/<meta name="description" content="([^"]+)"/)?.[1];
+    assert(title && !titles.has(title),path+' missing or duplicate title');
+    assert(description && !descriptions.has(description),path+' missing or duplicate description');
+    titles.add(title);descriptions.add(description);
+    const schema=[...html.matchAll(/<script type="application\/ld\+json">(.+?)<\/script>/g)].map(m=>JSON.parse(m[1]));
+    assert(schema.length && schema.every(item=>item['@context']==='https://schema.org'));
+    if(path==='/peptides/'){
+      const index=schema.find(item=>item['@type']==='ItemList');
+      assert.equal(index.numberOfItems,19);
+      assert.deepEqual(index.itemListElement.map(e=>e.url),urls.filter(url=>url.match(/\/peptides\/[^/]+\/$/)));
+    }
+    if(/^\/peptides\/[^/]+\/$/.test(path)){
+      assert(html.includes('Related comparisons'));
+      for(const [,id] of html.matchAll(/href="#(size-\d+)"/g))assert(html.includes('id="'+id+'"'));
+    }
+    for(const [,dest] of html.matchAll(/<a [^>]*href="(\/[^"#?]*)/g)){
+      if(dest!=='/feed.xml')assert(urls.includes('https://aminoauditor.com'+dest),path+' broken link '+dest);
+    }
     assert(!html.includes('undefined'));
     assert(!path.startsWith('/admin')&&!path.startsWith('/go'));
   }
@@ -337,4 +367,210 @@ test('evidence source safely handles malformed and missing links',()=>{
   const source=runInNewContext(app.slice(app.indexOf('function evidenceSource'),app.indexOf('function evidencePage'))+';evidenceSource',{URL});
   for(const value of [null,{}, {url:'not-a-url'}, {order_url:'javascript:foo'}]) assert.equal(source(value),'Not supplied');
   assert.equal(source({order_url:'bad',storeUrl:'https://example.com/'}),'example.com');
+});
+
+test('daily repeat estimate, consent, placement, previews and raw clicks reconcile',async()=>{
+  const start=await metrics();
+  const target='https://vnglabs.com/?ref=AUDIT';
+  const path=go('vng-labs',target,{via:'manifest',p:'first_test',utm_source:'daily'});
+  const yes={Cookie:'aa_measure=on'};
+  const first=await get(path,yes);
+  const marker=first.headers.get('set-cookie');
+  assert.match(marker,/^aa_counted=\d{4}-\d{2}-\d{2}; Expires=.*00:00:00 GMT; Path=\/go; Secure; SameSite=Lax$/);
+  const consent={Cookie:'aa_measure=on; '+marker.split(';')[0]};
+  const repeat=await get(path,consent);
+  assert.equal(repeat.headers.get('set-cookie'),null);
+  assert(new URL(repeat.headers.get('location')).searchParams.has('subid'));
+  assert((await get(path,{Cookie:'aa_measure=on; aa_counted=2000-01-01'})).headers.has('set-cookie'));
+  for(const headers of [{...yes,'User-Agent':'Slackbot-LinkExpanding 1.0'},{...yes,'Sec-Purpose':'prefetch;prerender'},
+    {...yes,'User-Agent':'facebookexternalhit/1.1'}, {...consent,'Sec-GPC':'1'}, {Cookie:'aa_measure=off'}, {}]){
+    const r=await get(path,headers);
+    assert.equal(r.headers.get('location'),target);
+    assert.equal(r.headers.get('set-cookie'),null);
+  }
+  for(let i=0;i<40&&(await metrics()).totals.clicks<start.totals.clicks+9;i++)await wait(50);
+  const m=await metrics();
+  assert.equal(m.totals.clicks,start.totals.clicks+9);
+  assert.equal(m.totals.sales,start.totals.sales);
+  assert.equal(Object.values(m.quality).reduce((a,b)=>a+b),m.totals.clicks);
+  for(const [key,n] of Object.entries({first_today:2,repeat_today:1,unmeasured:3,automated:3}))
+    assert.equal(m.quality[key]-start.quality[key],n,key);
+  assert.equal(m.sources.manifest-start.sources.manifest,3);
+  const csv=await (await get('/api/admin/clicks.csv?range=all',bearer)).text();
+  assert.equal(csv.split('\n').filter(row=>row.includes('first_test')).length,3);
+  assert(csv.includes('"repeat_today","manifest"'));
+  assert.doesNotMatch(csv,/aa_counted|Slackbot/);
+});
+
+
+test('browser to local D1, campaign CSV, consent withdrawal and private dashboard', {timeout:65000}, async()=>{
+  const {chromium}=await import('playwright');
+  const options={};
+  if(process.env.AA_TEST_CHROMIUM){
+    const c=(await import(process.env.AA_TEST_CHROMIUM)).default;
+    options.executablePath=await c.executablePath();
+    options.args=c.args.filter(arg=>arg!=='--disable-web-security');
+  }
+  const browser=await chromium.launch(options);
+  try{
+    const context=await browser.newContext({userAgent:'Mozilla/5.0 (Test) Chrome/128.0 Safari/537.36',viewport:{width:1280,height:900}});
+    const errors=[];
+    context.on('page',page=>page.on('pageerror',e=>errors.push(e.message)));
+    // Only local requests are allowed. A fake store receives the local redirect.
+    const exits=[];
+    await context.route('**/*',async r=>{
+      const url=new URL(r.request().url());
+      if(url.origin!==origin){errors.push('Unexpected outbound request');return r.abort()}
+      if(url.pathname!=='/go')return r.continue();
+      const response=await r.fetch({maxRedirects:0});
+      const headers=response.headers();
+      exits.push([response.status(),headers.location]);
+      return r.fulfill({contentType:'text/html',headers:headers['set-cookie']?{'set-cookie':headers['set-cookie']}:{},body:'Offline store stub'});
+    });
+    const page=await context.newPage();
+    page.setDefaultTimeout(11000);
+    const start=await metrics();
+    await page.goto(origin+'/peptides/?utm_source=partners&utm_medium=social&utm_campaign=releaseqa');
+    await Promise.all([page.waitForEvent('load'),page.locator('[data-choice=on]').click()]);
+    await page.locator('.peptide-index a').first().click();
+    await page.locator('.cta').first().click();
+    const link=page.locator('#slot-01 .vendor-link').first();
+    const dest=new URL(await link.getAttribute('href'),origin);
+    assert.equal(dest.searchParams.get('utm_campaign'),'releaseqa');
+    const follow=async()=>{
+      const [popup]=await Promise.all([context.waitForEvent('page'),link.click()]);
+      await popup.waitForLoadState('domcontentloaded');
+      assert.deepEqual(exits.at(-1),[302,dest.searchParams.get('u')]);
+      await popup.close();
+    };
+    await follow();await follow();
+    assert.equal(exits.length,2);
+    assert.equal((await context.cookies()).filter(c=>c.name==='aa_counted').length,1);
+    for(let i=0;i<40&&(await metrics()).totals.clicks<start.totals.clicks+2;i++)await wait(50);
+    const m=await metrics();
+    assert.equal(m.totals.sales,start.totals.sales);
+    assert.equal(m.quality.first_today-start.quality.first_today,1);
+    assert.equal(m.quality.repeat_today-start.quality.repeat_today,1);
+    const csv=await (await get('/api/admin/clicks.csv?range=all',bearer)).text();
+    const rows=csv.split('\n').filter(row=>row.includes('"releaseqa"'));
+    assert.equal(rows.length,2);
+    for(const row of rows){
+      assert(row.includes('"ghk-cu","50 mg"'));
+      assert(row.includes('"partners","social","releaseqa"'));
+      assert(row.includes('"cards"'));
+    }
+    await page.locator('footer [data-privacy-settings]').click();
+    await Promise.all([page.waitForEvent('load'),page.locator('[data-choice=off]').click()]);
+    assert(!(await context.cookies()).some(c=>c.name==='aa_counted'));
+    assert.equal(await page.locator('a[href*="utm_source"]').count(),0);
+    await page.goto(origin+'/admin');
+    await page.locator('[name=token]').fill(token);
+    await page.locator('[name=token]').press('Enter');
+    await page.locator('#quality tr').first().waitFor();
+    assert.equal(await page.locator('#sources tr').count(),5);
+    for(const period of ['today','7d','30d','mtd','all']){
+      const res=page.waitForResponse(r=>r.url().endsWith('metrics?range='+period));
+      await page.locator('[data-range="'+period+'"]').click();
+      assert((await res).ok());
+      await page.locator('[data-range="'+period+'"][aria-pressed=true]').waitFor();
+    }
+    await page.locator('#manager summary').click();
+    await page.locator('#vendorEditor').waitFor();
+    await page.locator('#whichVendor').selectOption('bench-grade-peptides');
+    assert(await page.locator('#vendorEditor [name=discount]').isDisabled());
+    await page.locator('#vendorEditor [name=commission]').fill('Private draft');
+    await page.locator('#vendorEditor button').click();
+    await page.getByText('Draft saved. Export edits for the next build.').waitFor();
+    await page.locator('#manager summary').click();
+    await page.locator('[data-open=expenses]').click();
+    await page.locator('#expenses [name=category]').fill('Tools');
+    await page.locator('#expenses [name=amount_usd]').fill('1.75');
+    await page.locator('#expenses button[type=submit]').click();
+    await page.getByText('Expense logged.').waitFor();
+    await page.locator('#financePanel summary').click();
+    await page.locator('#trendProfit svg').waitFor();
+    for(const width of [320,390,1280]){
+      await page.setViewportSize({width,height:860});
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'dashboard overflow '+width);
+    }
+    if(process.env.AA_QA_DIR)await page.screenshot({path:join(process.env.AA_QA_DIR,'admin.png'),fullPage:true});
+    assert.equal(exits.length,2);
+    assert.deepEqual(errors,[]);
+  }finally{await browser.close()}
+});
+
+test('private manager validates links, prevents stale overwrites and excludes private notes',async()=>{
+  for(const path of ['vendors','vendors/export','order','payouts.csv'])assert.equal((await get('/api/admin/'+path)).status,401);
+  const data=await (await get('/api/admin/vendors',bearer)).json();
+  assert.equal(data.length,15);
+  const d=data.find(x=>x.slug==='ouralus');
+  assert.equal((await post('vendors',{...d,link:'https://unknown.example/?ref=AUDIT'})).status,400);
+  assert.equal((await post('vendors',{...d,code:'GAURAV10'})).status,400);
+  const v={...d,commission:'Private commission text',payout:'Private account note',status:'awaiting_signature'};
+  assert.equal((await post('vendors',v)).status,200);
+  assert.equal((await post('vendors',v)).status,409);
+  const exported=await (await get('/api/admin/vendors/export',bearer)).json();
+  assert(exported.some(d=>d.slug===v.slug&&d.status===v.status));
+  assert(!/commission|payout|Private/.test(JSON.stringify(exported)));
+  assert.equal((await post('vendors',{...v,version:1,status:'live'})).status,200);
+  const path='/api/admin/vendors/history?vendor=ouralus';
+  assert.equal((await get(path)).status,401);
+  const records=await (await get(path,bearer)).json();
+  assert.deepEqual(records.map(r=>[r.version,r.status]),[[2,'live'],[1,'awaiting_signature']]);
+});
+test('separate pending, net profit, monthly costs, exact payouts and refunded orders',async()=>{
+  const {accruals}=await import('../src/ledger.js');
+  const dates=accruals([{expense_date:'2024-01-31',monthly:1,end_date:'2024-04-30'}],'2024-02-01','2024-06-30').map(e=>e.date);
+  assert.deepEqual(dates,['2024-02-29','2024-03-31','2024-04-30']);
+  const vendor='one-aminos';
+  const start=await metrics('mtd');
+  const sale={vendor,order_ref:'SETTLE-1',order_total_usd:65.20,commission_usd:10,status:'pending'};
+  assert.equal((await post('conversions',sale)).status,201);
+  const pending=await metrics('mtd');
+  assert.equal(start.totals.confirmed,pending.totals.confirmed);
+  assert.equal(start.totals.net_profit,pending.totals.net_profit);
+  assert.equal(start.totals.epc,pending.totals.epc);
+  assert.equal((await post('corrections',{...sale,status:'approved',reason:'approved by partner',revision:0})).status,200);
+  assert.equal((await post('corrections',{...sale,status:'refunded',reason:'stale change',revision:0})).status,409);
+  assert.equal((await post('conversions',{...sale,order_ref:'SETTLE-2',status:'paid'})).status,201);
+  const cost={vendor,category:'Hosting',reference:'host-qa1',amount_usd:3.33,monthly:true};
+  const saved=await post('expenses',cost);assert.equal(saved.status,201);
+  assert.equal((await post('expenses',cost)).status,409);
+  assert.equal((await post('expenses/stop',{id:(await saved.json()).id})).status,200);
+  assert.equal((await post('expenses',{category:'Tools',amount_usd:5})).status,201);
+  const row=await metrics('mtd');
+  assert.equal(Math.round((row.totals.net_profit-start.totals.net_profit)*100),1167);
+  assert.equal(Math.round((row.totals.gross-start.totals.gross)*100),13040);
+  assert.equal(row.vendors.find(x=>x.vendor===vendor).net_profit,16.67);
+  const payout={reference:'batch-1',method:'Bank',vendor,amount_usd:20};
+  assert.equal((await post('payouts',payout)).status,201);
+  const data={vendor,reference:payout.reference,orders:'SETTLE-1'};
+  assert.equal((await post('match',data)).status,409);
+  const match=await post('match',{...data,orders:'SETTLE-1\nSETTLE-2'});
+  assert.equal(match.status,200,await match.text());
+  const paid=await metrics('mtd');
+  assert.equal(paid.totals.net_profit,row.totals.net_profit);
+  assert.equal(paid.vendors.find(x=>x.vendor===vendor).unmatched_payouts,0);
+  const order=await (await get('/api/admin/order?vendor=one-aminos&order_ref=SETTLE-1',bearer)).json();
+  assert.equal(order.history.length,1);
+  assert.equal((await post('corrections',{...sale,revision:order.revision,status:'refunded',reason:'return'})).status,200);
+  const revised=(await metrics('mtd')).vendors.find(x=>x.vendor===vendor);
+  assert.equal(revised.unmatched_payouts,1);assert.equal(revised.owed,-10);assert.equal(revised.net_profit,6.67);
+  assert.match(await (await get('/api/admin/conversions.csv?range=mtd',bearer)).text(),/refunded/);
+  assert.match(await (await get('/api/admin/payouts.csv?range=mtd',bearer)).text(),/batch-1/);
+});
+test('vendor scoped postback, retry, automatic receipt match and refund',async()=>{
+  const h={Authorization:'Bearer '+partnerKey};
+  const order={event:'sale',order_ref:'post-1',order_total_usd:77,commission_usd:8,status:'approved'};
+  assert.equal((await post('webhooks/ouralus',order,h)).status,404);
+  assert.equal((await post('webhooks/veratis-bio',order,bearer)).status,401);
+  assert.equal((await post('webhooks/veratis-bio',{...order,vendor:'ouralus'},h)).status,400);
+  const event=data=>post('webhooks/veratis-bio',data,h);
+  assert.equal((await event(order)).status,201);
+  assert.deepEqual(await (await event(order)).json(),{inserted:false});
+  assert.equal((await event({event:'payout',method:'Zelle',amount_usd:8,reference:order.order_ref})).status,201);
+  const read=async()=>(await metrics('mtd')).vendors.find(x=>x.vendor==='veratis-bio');
+  assert.equal((await read()).unmatched_payouts,0);
+  assert.equal((await event({event:'refund',order_ref:order.order_ref,revision:0,reason:'return'})).status,200);
+  assert.equal((await read()).unmatched_payouts,1);
 });

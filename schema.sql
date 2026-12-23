@@ -65,3 +65,85 @@ CREATE TABLE IF NOT EXISTS daily_actions (
   total INTEGER NOT NULL DEFAULT 1 CHECK(total>0),
   PRIMARY KEY(day,action)
 ) STRICT;
+
+-- One row per new redirect. No per-browser identifier or raw user agent.
+CREATE TABLE IF NOT EXISTS click_quality (
+  click_id INTEGER PRIMARY KEY REFERENCES clicks(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL CHECK(kind IN ('first_today','repeat_today','unmeasured','automated')),
+  placement TEXT NOT NULL DEFAULT '' CHECK(placement IN ('','cards','compare','dossier','manifest','partner'))
+) STRICT;
+
+-- Keep corrections and refunds separate from the original imported report.
+CREATE TABLE IF NOT EXISTS sale_revisions (
+  id INTEGER PRIMARY KEY,
+  sale_id INTEGER NOT NULL REFERENCES conversions(id),
+  prior_id INTEGER NOT NULL DEFAULT 0,
+  at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  status TEXT NOT NULL CHECK(status IN ('pending','approved','paid','refunded')),
+  gross_cents INTEGER NOT NULL CHECK(gross_cents>=0),
+  commission_cents INTEGER NOT NULL CHECK(commission_cents>=0),
+  reason TEXT NOT NULL,
+  UNIQUE(sale_id,prior_id)
+) STRICT;
+CREATE INDEX IF NOT EXISTS revisions_sale ON sale_revisions(sale_id,id DESC);
+CREATE VIEW IF NOT EXISTS current_orders AS
+ SELECT c.id,c.created_at,c.vendor,c.peptide,c.order_ref,c.source,c.notes,
+ COALESCE(r.status,c.status) AS status,COALESCE(r.id,0) AS revision,
+ COALESCE(r.gross_cents/100.0,c.order_total_usd) AS order_total_usd,
+ COALESCE(r.commission_cents/100.0,c.commission_usd) AS commission_usd
+ FROM conversions c LEFT JOIN sale_revisions r ON r.id=(
+   SELECT id FROM sale_revisions WHERE sale_id=c.id ORDER BY id DESC LIMIT 1
+ );
+
+CREATE TABLE IF NOT EXISTS expenses (
+ id INTEGER PRIMARY KEY, vendor TEXT NOT NULL DEFAULT '', category TEXT NOT NULL,
+ description TEXT NOT NULL DEFAULT '', amount_cents INTEGER NOT NULL CHECK(amount_cents>0),
+ expense_date TEXT NOT NULL, monthly INTEGER NOT NULL CHECK(monthly IN (0,1)),
+ end_date TEXT, reference TEXT NOT NULL UNIQUE
+) STRICT;
+CREATE INDEX IF NOT EXISTS expenses_date ON expenses(expense_date,vendor);
+CREATE TABLE IF NOT EXISTS payout_matches (
+ sale_id INTEGER PRIMARY KEY REFERENCES conversions(id),
+ payout_id INTEGER NOT NULL REFERENCES payouts(id),
+ matched_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+) STRICT;
+CREATE INDEX IF NOT EXISTS matches_payout ON payout_matches(payout_id);
+
+-- Only automatically match exact, unambiguous references and amounts.
+CREATE TRIGGER IF NOT EXISTS match_on_receipt AFTER INSERT ON payouts WHEN NEW.reference IS NOT NULL
+BEGIN
+ INSERT OR IGNORE INTO payout_matches(sale_id,payout_id)
+ SELECT id,NEW.id FROM current_orders WHERE vendor=NEW.vendor AND order_ref=NEW.reference
+ AND status IN ('approved','paid') AND commission_usd=NEW.amount_usd;
+END;
+CREATE TRIGGER IF NOT EXISTS match_on_order AFTER INSERT ON conversions WHEN NEW.status IN ('approved','paid')
+BEGIN
+ INSERT OR IGNORE INTO payout_matches(sale_id,payout_id)
+ SELECT NEW.id,id FROM payouts WHERE vendor=NEW.vendor AND reference=NEW.order_ref AND amount_usd=NEW.commission_usd;
+END;
+CREATE TRIGGER IF NOT EXISTS refresh_match AFTER INSERT ON sale_revisions
+BEGIN
+ DELETE FROM payout_matches WHERE payout_id IN (SELECT payout_id FROM payout_matches WHERE sale_id=NEW.sale_id);
+ INSERT OR IGNORE INTO payout_matches(sale_id,payout_id)
+ SELECT c.id,p.id FROM conversions c JOIN payouts p ON p.vendor=c.vendor AND p.reference=c.order_ref
+ WHERE c.id=NEW.sale_id AND NEW.status IN ('approved','paid') AND round(p.amount_usd*100)=NEW.commission_cents;
+END;
+
+CREATE TABLE IF NOT EXISTS vendor_drafts (
+ slug TEXT PRIMARY KEY, version INTEGER NOT NULL, payload TEXT NOT NULL,
+ updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+) STRICT;
+
+-- Optional owner-only commercial terms are imported outside version control.
+CREATE TABLE IF NOT EXISTS vendor_terms (
+ slug TEXT PRIMARY KEY, commission TEXT NOT NULL DEFAULT '', payout TEXT NOT NULL DEFAULT ''
+) STRICT;
+CREATE TABLE IF NOT EXISTS vendor_draft_history (
+ slug TEXT NOT NULL, version INTEGER NOT NULL, payload TEXT NOT NULL, updated_at TEXT NOT NULL,
+ PRIMARY KEY(slug,version)
+) STRICT;
+CREATE TRIGGER IF NOT EXISTS keep_partner_edit AFTER UPDATE ON vendor_drafts
+BEGIN
+ INSERT INTO vendor_draft_history(slug,version,payload,updated_at)
+ VALUES(OLD.slug,OLD.version,OLD.payload,OLD.updated_at);
+END;

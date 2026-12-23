@@ -26,10 +26,14 @@
 <link rel="apple-touch-icon" sizes="180x180" href="https://aminoauditor.com/assets/share/touch-v1.png">
 
 
-<link rel="icon" href="/assets/favicon.svg"><link rel="stylesheet" href="/assets/reader.css">
-<link rel="stylesheet" href="/assets/launch.css?v=c96bdbb52f64">
-<script defer src="/assets/navigation.js"></script>
+<link rel="icon" href="/assets/favicon.svg"><link rel="stylesheet" href="/assets/reader.css?v=09e58fb1034e">
+<link rel="stylesheet" href="/assets/launch.css?v=cc4b38c9b53a">
+<script defer src="/assets/navigation.js?v=cd4131c78e61"></script>
+<script defer src="/assets/directory.js?v=4492c50b3110"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"Research Peptide Price Index","numberOfItems":19,"itemListElement":[{"@type":"ListItem","position":1,"name":"GHK-Cu","url":"https://aminoauditor.com/peptides/ghk-cu/"},{"@type":"ListItem","position":2,"name":"TB-500","url":"https://aminoauditor.com/peptides/tb-500/"},{"@type":"ListItem","position":3,"name":"CJC-1295 (No DAC)","url":"https://aminoauditor.com/peptides/cjc-1295/"},{"@type":"ListItem","position":4,"name":"Ipamorelin","url":"https://aminoauditor.com/peptides/ipamorelin/"},{"@type":"ListItem","position":5,"name":"Sermorelin","url":"https://aminoauditor.com/peptides/sermorelin/"},{"@type":"ListItem","position":6,"name":"MOTS-C","url":"https://aminoauditor.com/peptides/mots-c/"},{"@type":"ListItem","position":7,"name":"PT-141 (Bremelanotide)","url":"https://aminoauditor.com/peptides/pt-141/"},{"@type":"ListItem","position":8,"name":"Selank","url":"https://aminoauditor.com/peptides/selank/"},{"@type":"ListItem","position":9,"name":"Semax","url":"https://aminoauditor.com/peptides/semax/"},{"@type":"ListItem","position":10,"name":"SNAP-8","url":"https://aminoauditor.com/peptides/snap-8/"},{"@type":"ListItem","position":11,"name":"KPV","url":"https://aminoauditor.com/peptides/kpv/"},{"@type":"ListItem","position":12,"name":"Glutathione","url":"https://aminoauditor.com/peptides/glutathione/"},{"@type":"ListItem","position":13,"name":"Semaglutide","url":"https://aminoauditor.com/peptides/semaglutide/"},{"@type":"ListItem","position":14,"name":"Tirzepatide","url":"https://aminoauditor.com/peptides/tirzepatide/"},{"@type":"ListItem","position":15,"name":"Retatrutide","url":"https://aminoauditor.com/peptides/retatrutide/"},{"@type":"ListItem","position":16,"name":"KLOW-80","url":"https://aminoauditor.com/peptides/klow-80/"},{"@type":"ListItem","position":17,"name":"GLOW-70","url":"https://aminoauditor.com/peptides/glow-70/"},{"@type":"ListItem","position":18,"name":"BPC-157 + TB-500","url":"https://aminoauditor.com/peptides/bpc-tb-5-5/"},{"@type":"ListItem","position":19,"name":"CJC + Ipamorelin","url":"https://aminoauditor.com/peptides/cjc-ipamorelin/"}]}</script>
 <script defer src="/assets/measurement.js?v=dd336d297460"></script>
+<link rel="stylesheet" href="/assets/calculator.css?v=944706acf736">
+<script defer src="/assets/calculator.js?v=0b98c577c8e6"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Catalog","item":"https://aminoauditor.com/"},{"@type":"ListItem","position":2,"name":"Peptides","item":"https://aminoauditor.com/peptides/"}]}</script>
 </head><body>
 <div class="shell">
@@ -40,6 +44,7 @@
     <a href="/">Catalog</a>
     <a href="/peptides/" aria-current="page">Peptides</a>
     <a href="/vendors/">Vendors</a>
+    <a href="/calculator/">Calculator</a>
     <details class="aa-more">
       <summary>More</summary>
       <div class="aa-panel">
@@ -59,140 +64,179 @@
 <main>
 <div class="lead"><div><span class="label">Index // 19 compounds</span><h1>Research Peptide Price Index</h1><p>See what researchers study each compound for. Select a name to explore the evidence and compare prices by vial size.</p></div>
 </div>
-<ul class="peptide-index" role="list" aria-label="Research peptide index"><li><a href="/peptides/ghk-cu/">
+<details id="calculator" class="lab-tool"><summary>Reconstitution calculator</summary><div class="lab-interior">
+    <form id="lab-math" autocomplete="off" novalidate hidden>
+      <div class="lab-inputs">
+        <div class="lab-bar"><span>Sample details</span><button class="lab-reset" type="reset">Reset</button></div>
+        <div class="lab-entry">
+    <label for="lab-mass">Total mass</label>
+    <div class="lab-field">
+      <input id="lab-mass" type="text" inputmode="decimal" maxlength="18" placeholder="0" spellcheck="false" aria-describedby="lab-error" required>
+      <select id="mass-unit" aria-label="Mass unit">
+        <option value="1">mg</option><option value="0.001">µg</option><option value="1000">g</option>
+      </select>
+    </div></div>
+        <div class="lab-entry">
+    <label for="lab-volume">Final solution volume</label>
+    <div class="lab-field">
+      <input id="lab-volume" type="text" inputmode="decimal" maxlength="18" placeholder="0" spellcheck="false" aria-describedby="lab-error" required>
+      <select id="volume-unit" aria-label="Volume unit">
+        <option value="1">mL</option><option value="0.001">µL</option><option value="1000">L</option>
+      </select>
+    </div></div>
+        <p id="lab-error" role="alert" hidden></p>
+      </div>
+      <div class="lab-answer">
+        <label for="lab-result">Concentration</label>
+        <output id="lab-result" for="lab-mass lab-volume mass-unit volume-unit" aria-live="polite" aria-atomic="true"><span><b>—</b> mg/mL</span> <span><b>—</b> µg/mL</span></output>
+        <p id="lab-formula">Total mass ÷ final solution volume</p>
+      </div>
+    </form>
+    <noscript>Enable JavaScript to calculate concentration. Divide the total mass in mg by the final volume in mL.</noscript>
+    <p class="lab-notice">For laboratory research only. This tool calculates concentration. It does not provide dosing or preparation instructions. Values stay in this browser tab.</p>
+  </div></details><div id="index-tools" hidden>
+    <div class="index-bar">
+      <label class="index-search"><span aria-hidden="true"></span><input id="index-search" aria-label="Search compounds" placeholder="Search by name, topic or size" type="search" maxlength="80" autocomplete="off"></label>
+      <select id="index-topic" aria-label="Research topic"><option value="">All research topics</option><option value="0">GLP-1 receptors</option><option value="1">Growth hormone</option><option value="2">Cell repair</option><option value="3">Cell stress &amp; inflammation</option><option value="4">Nerve signaling</option><option value="5">Skin research</option><option value="6">Energy metabolism</option></select>
+    </div>
+    <div class="index-controls"><div role="group" aria-label="Compound type">
+      <button type="button" data-kind="all" aria-pressed="true">All</button><button type="button" data-kind="single" aria-pressed="false">Singles</button><button type="button" data-kind="blend" aria-pressed="false">Blends</button>
+    </div><span id="index-count" role="status"></span><button type="button" id="clear-index" hidden>Clear</button></div>
+    <p id="no-compounds" hidden>No matches. Try a different name or clear your filters.</p></div>
+  <ul class="peptide-index" role="list" aria-label="Research peptide index"><li><a href="/peptides/ghk-cu/">
     <img width="80" height="80" decoding="async" src="/assets/schematics/ghk-cu.svg" alt="">
     <strong>GHK-Cu</strong>
-    <span class="focus-summary">In lab studies, this copper-binding peptide increased collagen production in connective tissue cells.</span>
+    <span class="focus-summary" data-type="single" data-topics="2 5">Scientists study how GHK-Cu, a peptide that binds copper, affects collagen production in connective tissue cells.</span>
     <span class="index-sizes"><span>50 mg</span><span>100 mg</span></span>
     <i aria-hidden="true">↗</i>
   </a></li>
 <li><a href="/peptides/tb-500/">
     <img width="80" height="80" decoding="async" src="/assets/schematics/tb-500.svg" alt="">
     <strong>TB-500</strong>
-    <span class="focus-summary">A fragment of thymosin β4 studied for its role in wound closure in cell cultures.</span>
+    <span class="focus-summary" data-type="single" data-topics="2">Researchers tested whether TB-500 or its breakdown products helped cells close a gap in a laboratory model.</span>
     <span class="index-sizes"><span>5 mg</span><span>10 mg</span></span>
     <i aria-hidden="true">↗</i>
   </a></li>
 <li><a href="/peptides/cjc-1295/">
     <img width="80" height="80" decoding="async" src="/assets/schematics/cjc-1295.svg" alt="">
     <strong>CJC-1295 (No DAC)</strong>
-    <span class="focus-summary">Mimics a natural signal that tells the pituitary gland to release growth hormone.</span>
+    <span class="focus-summary" data-type="single" data-topics="1">Researchers study how CJC-1295 mimics the signal that tells the pituitary gland to release growth hormone.</span>
     <span class="index-sizes"><span>5 mg</span><span>10 mg</span></span>
     <i aria-hidden="true">↗</i>
   </a></li>
 <li><a href="/peptides/ipamorelin/">
     <img width="80" height="80" decoding="async" src="/assets/schematics/ipamorelin.svg" alt="">
     <strong>Ipamorelin</strong>
-    <span class="focus-summary">Activates the ghrelin receptor, which can trigger the release of growth hormone.</span>
+    <span class="focus-summary" data-type="single" data-topics="1">Ipamorelin activates the receptor for ghrelin, a hormone that can prompt the pituitary gland to release growth hormone.</span>
     <span class="index-sizes"><span>10 mg</span></span>
     <i aria-hidden="true">↗</i>
   </a></li>
 <li><a href="/peptides/sermorelin/">
     <img width="80" height="80" loading="lazy" decoding="async" src="/assets/schematics/sermorelin.svg" alt="">
     <strong>Sermorelin</strong>
-    <span class="focus-summary">Triggers the pituitary gland to release growth hormone by copying part of a natural hormone.</span>
+    <span class="focus-summary" data-type="single" data-topics="1">Scientists use sermorelin to study how the pituitary gland responds to a signal for growth hormone release.</span>
     <span class="index-sizes"><span>5 mg</span><span>10 mg</span></span>
     <i aria-hidden="true">↗</i>
   </a></li>
 <li><a href="/peptides/mots-c/">
     <img width="80" height="80" loading="lazy" decoding="async" src="/assets/schematics/mots-c.svg" alt="">
     <strong>MOTS-C</strong>
-    <span class="focus-summary">A mitochondrial peptide studied in mice for its role in how muscle responds to insulin.</span>
+    <span class="focus-summary" data-type="single" data-topics="6">In mice, scientists studied how MOTS-c affects the way muscles respond to insulin.</span>
     <span class="index-sizes"><span>10 mg</span><span>20 mg</span><span>40 mg</span></span>
     <i aria-hidden="true">↗</i>
   </a></li>
 <li><a href="/peptides/pt-141/">
     <img width="80" height="80" loading="lazy" decoding="async" src="/assets/schematics/pt-141.svg" alt="">
     <strong>PT-141 (Bremelanotide)</strong>
-    <span class="focus-summary">Activates melanocortin receptors in the brain and skin. Researchers have studied its role in sexual desire.</span>
+    <span class="focus-summary" data-type="single" data-topics="4">PT-141, also called bremelanotide, activates receptors in the brain and skin that respond to signals called melanocortins.</span>
     <span class="index-sizes"><span>10 mg</span></span>
     <i aria-hidden="true">↗</i>
   </a></li>
 <li><a href="/peptides/selank/">
     <img width="80" height="80" loading="lazy" decoding="async" src="/assets/schematics/selank.svg" alt="">
     <strong>Selank</strong>
-    <span class="focus-summary">In rats, Selank changed the activity of genes involved in GABA signaling, which helps quiet nerve activity.</span>
+    <span class="focus-summary" data-type="single" data-topics="4">In rats, researchers studied whether Selank changes how brain cells respond to GABA, a signal that quiets nerve activity.</span>
     <span class="index-sizes"><span>10 mg</span></span>
     <i aria-hidden="true">↗</i>
   </a></li>
 <li><a href="/peptides/semax/">
     <img width="80" height="80" loading="lazy" decoding="async" src="/assets/schematics/semax.svg" alt="">
     <strong>Semax</strong>
-    <span class="focus-summary">In rats, Semax raised levels of BDNF, a protein involved in how nerve cells adapt.</span>
+    <span class="focus-summary" data-type="single" data-topics="4">Scientists studied how Semax affects BDNF, a protein that helps nerve cells adapt, in a region of the rat brain linked to memory.</span>
     <span class="index-sizes"><span>10 mg</span></span>
     <i aria-hidden="true">↗</i>
   </a></li>
 <li><a href="/peptides/snap-8/">
     <img width="80" height="80" loading="lazy" decoding="async" src="/assets/schematics/snap-8.svg" alt="">
     <strong>SNAP-8</strong>
-    <span class="focus-summary">A cosmetic peptide studied for how it may influence nerve signals linked to facial expression lines.</span>
+    <span class="focus-summary" data-type="single" data-topics="5">Cosmetic researchers have studied SNAP-8 in formulas designed to reduce the appearance of expression lines.</span>
     <span class="index-sizes"><span>10 mg</span></span>
     <i aria-hidden="true">↗</i>
   </a></li>
 <li><a href="/peptides/kpv/">
     <img width="80" height="80" loading="lazy" decoding="async" src="/assets/schematics/kpv.svg" alt="">
     <strong>KPV</strong>
-    <span class="focus-summary">In lab studies, KPV reduced inflammatory signals in immune cells and cells lining the intestine.</span>
+    <span class="focus-summary" data-type="single" data-topics="3">Scientists study how KPV enters intestinal cells and affects the chemical signals that drive inflammation.</span>
     <span class="index-sizes"><span>10 mg</span></span>
     <i aria-hidden="true">↗</i>
   </a></li>
 <li><a href="/peptides/glutathione/">
     <img width="80" height="80" loading="lazy" decoding="async" src="/assets/schematics/glutathione.svg" alt="">
     <strong>Glutathione</strong>
-    <span class="focus-summary">A naturally occurring antioxidant that helps cells neutralize reactive molecules such as peroxides.</span>
+    <span class="focus-summary" data-type="single" data-topics="3">Cells use glutathione, a naturally occurring antioxidant, to break down reactive molecules that can damage cell structures.</span>
     <span class="index-sizes"><span>600 mg</span><span>1500 mg</span></span>
     <i aria-hidden="true">↗</i>
   </a></li>
 <li><a href="/peptides/semaglutide/">
     <img width="80" height="80" loading="lazy" decoding="async" src="/assets/schematics/semaglutide.svg" alt="">
     <strong>Semaglutide</strong>
-    <span class="focus-summary">Activates GLP-1 receptors, helping the pancreas release insulin when blood glucose rises.</span>
-    <span class="index-sizes"><span>5 mg</span><span>10 mg</span><span>20 mg</span></span>
+    <span class="focus-summary" data-type="single" data-topics="0 6">Semaglutide mimics a hormone called GLP-1. Its signal helps the pancreas release insulin when blood sugar rises.</span>
+    <span class="index-sizes"><span>10 mg</span><span>20 mg</span></span>
     <i aria-hidden="true">↗</i>
   </a></li>
 <li><a href="/peptides/tirzepatide/">
     <img width="80" height="80" loading="lazy" decoding="async" src="/assets/schematics/tirzepatide.svg" alt="">
     <strong>Tirzepatide</strong>
-    <span class="focus-summary">Activates two hormone receptors, GIP and GLP-1, that help regulate insulin release after meals.</span>
+    <span class="focus-summary" data-type="single" data-topics="0 6">Tirzepatide activates receptors for two hormones, GIP and GLP-1, that help the pancreas respond to rising blood sugar.</span>
     <span class="index-sizes"><span>10 mg</span><span>15 mg</span><span>20 mg</span><span>30 mg</span><span>60 mg</span></span>
     <i aria-hidden="true">↗</i>
   </a></li>
 <li><a href="/peptides/retatrutide/">
     <img width="80" height="80" loading="lazy" decoding="async" src="/assets/schematics/retatrutide.svg" alt="">
     <strong>Retatrutide</strong>
-    <span class="focus-summary">Activates GIP, GLP-1 and glucagon receptors, three targets studied in blood glucose and weight regulation.</span>
+    <span class="focus-summary" data-type="single" data-topics="0 6">Researchers study how retatrutide affects metabolism by activating receptors for three hormones, GIP, GLP-1 and glucagon.</span>
     <span class="index-sizes"><span>10 mg</span><span>20 mg</span><span>30 mg</span><span>40 mg</span><span>60 mg</span></span>
     <i aria-hidden="true">↗</i>
   </a></li>
 <li><a href="/peptides/klow-80/">
     <img width="80" height="80" loading="lazy" decoding="async" src="/assets/schematics/klow-80.svg" alt="">
     <strong>KLOW-80</strong>
-    <span class="focus-summary">Combines the three GLOW ingredients with KPV, a peptide studied for its effects on inflammation.</span>
+    <span class="focus-summary" data-type="blend" data-topics="2 3">KLOW-80 combines GHK-Cu, BPC-157, TB-500 and KPV. Separate studies examine collagen, cell movement and inflammation.</span>
     <span class="index-sizes"><span>80 mg</span></span>
     <i aria-hidden="true">↗</i>
   </a></li>
 <li><a href="/peptides/glow-70/">
     <img width="80" height="80" loading="lazy" decoding="async" src="/assets/schematics/glow-70.svg" alt="">
     <strong>GLOW-70</strong>
-    <span class="focus-summary">Combines three peptides studied separately for collagen production and cell movement during tissue repair.</span>
+    <span class="focus-summary" data-type="blend" data-topics="2">GLOW-70 combines GHK-Cu, BPC-157 and TB-500. Researchers have studied these ingredients separately in models of tissue repair.</span>
     <span class="index-sizes"><span>70 mg</span></span>
     <i aria-hidden="true">↗</i>
   </a></li>
 <li><a href="/peptides/bpc-tb-5-5/">
     <img width="80" height="80" loading="lazy" decoding="async" src="/assets/schematics/bpc-tb-5-5.svg" alt="">
     <strong>BPC-157 + TB-500</strong>
-    <span class="focus-summary">Pairs two peptides studied separately for how cells move during tissue repair.</span>
+    <span class="focus-summary" data-type="blend" data-topics="2">Researchers have studied BPC-157 and TB-500 separately to see how cells move and close gaps in laboratory models.</span>
     <span class="index-sizes"><span>10 mg</span><span>20 mg</span></span>
     <i aria-hidden="true">↗</i>
   </a></li>
 <li><a href="/peptides/cjc-ipamorelin/">
     <img width="80" height="80" loading="lazy" decoding="async" src="/assets/schematics/cjc-ipamorelin.svg" alt="">
     <strong>CJC + Ipamorelin</strong>
-    <span class="focus-summary">Combines two peptides that signal the pituitary gland to release growth hormone through different pathways.</span>
+    <span class="focus-summary" data-type="blend" data-topics="1">This blend pairs two peptides studied separately for the different signals they use to trigger growth hormone release.</span>
     <span class="index-sizes"><span>10 mg</span></span>
     <i aria-hidden="true">↗</i>
   </a></li></ul>
-  <p class="note diagram-note">For laboratory research only. Diagrams illustrate research concepts. Sizes refer to listed packages. Blend summaries describe the individual ingredients.</p><p class="note">Snapshot from December 20, 2026. Estimates use returning-customer terms before tax and shipping. A dash means no confirmed estimate. Listings may have changed. <a href="/methodology/">How we calculate prices</a></p>
+  <p class="note diagram-note">For laboratory research only. Diagrams illustrate research concepts. Sizes refer to listed packages. Blend summaries describe the individual ingredients.</p><p class="note">Catalog from December 20, 2026. Selected prices checked through December 23, 2026. Estimates use returning-customer terms before tax and shipping. Unconfirmed discounts are excluded from estimates. Listings may have changed. <a href="/methodology/">How we calculate prices</a></p>
 </main>
 <footer><b>Research use only</b><p>All listed compounds are for laboratory research use only, not for human or veterinary consumption. AminoAuditor makes no dosing, injection or medical claims.</p>
 <div class="links"><a href="/articles/">The Vial Report · Articles</a><a href="/#privacy">Privacy policy</a><button type="button" data-privacy-settings>Analytics settings</button><a href="/#terms">Terms of use</a><a href="/#contact">Contact</a><a href="/feed.xml">RSS</a></div></footer>

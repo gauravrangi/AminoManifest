@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reconstitution calculator | AminoAuditor</title>
+<meta name="description" content="Enter the total mass and final solution volume to see the concentration in mg/mL and µg/mL.">
+<link rel="canonical" href="https://aminoauditor.com/calculator/">
+<link rel="alternate" type="application/rss+xml" title="The Vial Report | AminoAuditor" href="/feed.xml">
+<meta name="referrer" content="no-referrer">
+<meta property="og:site_name" content="AminoAuditor">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Reconstitution calculator">
+<meta property="og:description" content="Enter the total mass and final solution volume to see the concentration in mg/mL and µg/mL.">
+<meta property="og:url" content="https://aminoauditor.com/calculator/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://aminoauditor.com/assets/share/home-v1.jpg">
+<meta property="og:image:secure_url" content="https://aminoauditor.com/assets/share/home-v1.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AminoAuditor logo above a tray of silver, mint, orange and blue vial caps">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Reconstitution calculator">
+<meta name="twitter:description" content="Enter the total mass and final solution volume to see the concentration in mg/mL and µg/mL.">
+<meta name="twitter:image" content="https://aminoauditor.com/assets/share/home-v1.jpg">
+<meta name="twitter:image:alt" content="AminoAuditor logo above a tray of silver, mint, orange and blue vial caps">
+<link rel="apple-touch-icon" sizes="180x180" href="https://aminoauditor.com/assets/share/touch-v1.png">
+
+
+<link rel="icon" href="/assets/favicon.svg"><link rel="stylesheet" href="/assets/reader.css?v=09e58fb1034e">
+<link rel="stylesheet" href="/assets/launch.css?v=cc4b38c9b53a">
+<script defer src="/assets/navigation.js?v=cd4131c78e61"></script>
+
+
+<script defer src="/assets/measurement.js?v=dd336d297460"></script>
+<link rel="stylesheet" href="/assets/calculator.css?v=944706acf736">
+<script defer src="/assets/calculator.js?v=0b98c577c8e6"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Catalog","item":"https://aminoauditor.com/"},{"@type":"ListItem","position":2,"name":"Calculator","item":"https://aminoauditor.com/calculator/"}]}</script>
+</head><body>
+<div class="shell">
+<div class="tape"><span>US &nbsp; // &nbsp; USD</span><b>We may earn a commission through affiliate links and codes.</b></div>
+<header class="aa-header">
+  <a class="brand" href="/" aria-label="AminoAuditor home"><svg aria-hidden="true" viewBox="0 0 53 36"><path fill="currentColor" d="M0 33 14 3h9L9 33Zm13 0L27 3h8l11 30h-9l-7-19-8 19Z"/><path fill="currentColor" stroke="currentColor" stroke-width="1.4" d="M41 3h10v10H41z"/></svg>AminoAuditor</a>
+  <nav id="navigation" aria-label="Main">
+    <a href="/">Catalog</a>
+    <a href="/peptides/">Peptides</a>
+    <a href="/vendors/">Vendors</a>
+    <a href="/calculator/" aria-current="page">Calculator</a>
+    <details class="aa-more">
+      <summary>More</summary>
+      <div class="aa-panel">
+        <a href="/articles/"><strong>The Vial Report</strong><span>Articles</span></a>
+        <a href="/methodology/">Pricing methodology</a>
+        <div class="aa-utility">
+          <a href="/#contact">Contact</a>
+          <a href="/feed.xml">RSS feed</a>
+          <a href="/#privacy">Privacy policy</a>
+          <a href="/#terms">Terms of use</a>
+          <button type="button" data-privacy-settings>Analytics settings</button>
+        </div>
+      </div>
+    </details>
+  </nav>
+</header>
+<main>
+<div class="lead"><div><span class="label">AminoAuditor // Lab tools</span><h1>Reconstitution calculator</h1><p>Enter the total mass and final solution volume to see the concentration in mg/mL and µg/mL.</p></div>
+</div>
+<section id="calculator" class="lab-tool" aria-label="Concentration calculator"><div class="lab-interior">
+    <form id="lab-math" autocomplete="off" novalidate hidden>
+      <div class="lab-inputs">
+        <div class="lab-bar"><span>Sample details</span><button class="lab-reset" type="reset">Reset</button></div>
+        <div class="lab-entry">
+    <label for="lab-mass">Total mass</label>
+    <div class="lab-field">
+      <input id="lab-mass" type="text" inputmode="decimal" maxlength="18" placeholder="0" spellcheck="false" aria-describedby="lab-error" required>
+      <select id="mass-unit" aria-label="Mass unit">
+        <option value="1">mg</option><option value="0.001">µg</option><option value="1000">g</option>
+      </select>
+    </div></div>
+        <div class="lab-entry">
+    <label for="lab-volume">Final solution volume</label>
+    <div class="lab-field">
+      <input id="lab-volume" type="text" inputmode="decimal" maxlength="18" placeholder="0" spellcheck="false" aria-describedby="lab-error" required>
+      <select id="volume-unit" aria-label="Volume unit">
+        <option value="1">mL</option><option value="0.001">µL</option><option value="1000">L</option>
+      </select>
+    </div></div>
+        <p id="lab-error" role="alert" hidden></p>
+      </div>
+      <div class="lab-answer">
+        <label for="lab-result">Concentration</label>
+        <output id="lab-result" for="lab-mass lab-volume mass-unit volume-unit" aria-live="polite" aria-atomic="true"><span><b>—</b> mg/mL</span> <span><b>—</b> µg/mL</span></output>
+        <p id="lab-formula">Total mass ÷ final solution volume</p>
+      </div>
+    </form>
+    <noscript>Enable JavaScript to calculate concentration. Divide the total mass in mg by the final volume in mL.</noscript>
+    <p class="lab-notice">For laboratory research only. This tool calculates concentration. It does not provide dosing or preparation instructions. Values stay in this browser tab.</p>
+  </div></section>
+</main>
+<footer><b>Research use only</b><p>All listed compounds are for laboratory research use only, not for human or veterinary consumption. AminoAuditor makes no dosing, injection or medical claims.</p>
+<div class="links"><a href="/articles/">The Vial Report · Articles</a><a href="/#privacy">Privacy policy</a><button type="button" data-privacy-settings>Analytics settings</button><a href="/#terms">Terms of use</a><a href="/#contact">Contact</a><a href="/feed.xml">RSS</a></div></footer>
+</div></body></html>

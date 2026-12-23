@@ -130,3 +130,11 @@ body.aa-choosing{padding-bottom:210px}
 @media(max-width:730px) and (min-height:560px){html{scroll-padding-top:98px}}
 @media(max-height:559px){.aa-header:has(.aa-more[open]){z-index:1051}}
 @media print{.aa-header{position:static}.aa-more{display:none}}
+@media(max-width:380px){
+  .aa-header #navigation:has(#saved){padding-inline:9px;gap:5px}
+  .aa-header #navigation #all{min-width:max-content}
+  .aa-header #navigation #saved:has(.ico) span{display:none}
+  .aa-header #navigation #saved:has(.ico){min-width:22px}
+  .aa-header #navigation #saved .ico{width:16px}
+  .aa-header #navigation .aa-more summary{gap:5px}
+}

@@ -1,4 +1,4 @@
-# AminoAuditor · December 22 release
+# AminoAuditor · December 22 site with December 23 consent update
 
 This release contains all 42 generated public pages, including the three articles from the reviewed draft. It keeps the December 20, 2026 price snapshot. The Peptides directory uses 19 new SVG diagrams. Catalog cards and comparison pages retain their full-size vial art. The ZIP includes the complete Worker and static files. No build step is needed.
 
@@ -51,11 +51,11 @@ The setup uses these public IDs. No private credentials are included.
 
 | Service | Configuration |
 |---|---|
-| [Google Tag Manager](https://tagmanager.google.com/#/container/accounts/6439745867/containers/328984001/workspaces/2) | AminoAuditor web container `GTM-W7R888RC` |
+| [Google Tag Manager](https://tagmanager.google.com/#/versions/accounts/6439745867/containers/328984001/versions/3) | AminoAuditor web container `GTM-W7R888RC`, version 3 published December 23 |
 | [Google Analytics](https://analytics.google.com/) | AminoAuditor Web, stream `16601258337`, measurement ID `G-TDQM3YWJ1J`. Enhanced measurement and optional account sharing off. USD and New York reporting time. D1 reports UTC, so align boundaries before comparing days. |
 | Sitemaps | Submit `https://aminoauditor.com/sitemap.xml` to Google Search Console after deployment. Inspect the homepage, an article and a dossier. Check discovered and indexed counts separately. |
 
-The web container has one GA4 tag. As packaged, its four workspace changes are saved as a draft. Publishing that version in Tag Manager and deploying this website are two separate actions. It fires once per page when `aa_public_view` arrives, `analytics_storage` is granted and the page matches the exact approved URLs. Keep automatic event detection and user-provided data disabled. Google signals and ad personalization are set to false. Do not add a second direct GA4 snippet or a separate page-view event. Confirm that the reviewed workspace version is published before testing delivery.
+GA4 was published in version 2 and remains enabled in version 3. Production Realtime recorded a test browser with one page view each on the Articles index and Methodology. It fires once per page when `aa_public_view` arrives, `analytics_storage` is granted and the page matches the exact approved URLs. Keep automatic event detection and user-provided data disabled. Google signals and ad personalization are set to false. Do not add a second direct GA4 snippet or a separate page-view event.
 
 Only clean production visits to `/articles/` and `/methodology/` without an incoming referrer, query or fragment may load the container after opt-in. Other pages use only first-party features. Any future tag changes require a new data review. The catalog, affiliate actions, product dossiers and article detail pages remain outside Google. The site loads no Google script until consent. Optional first-party events are still available on other pages after consent.
 
@@ -63,7 +63,20 @@ After any config or article edit, run `node scripts/generate.mjs` and `node scri
 
 In a fresh browser, verify no Google request on decline, before consent, with Global Privacy Control or on any catalog or individual article URL. After opting in, navigate directly to a clean eligible page and inspect the Network panel and GA4 Realtime. Expect one page view if enabled. Withdraw in the footer and reload. The Google loader must stay off. Preview query parameters are intentionally excluded, so test the clean production URL as well.
 
-Meta Pixel, CAPI, Google Ads, UET, TikTok, Reddit, Pinterest and session recording are off. Review destination eligibility, data sharing and consent independently before adding any of them. Review [Google's policy](https://support.google.com/adspolicy/answer/176031?hl=en) and [Meta's business data rules](https://www.facebook.com/business/data-privacy/compliance).
+## Meta Pixel
+
+Version 3 of Tag Manager includes a Custom Image tag for PageView only, using pixel `992484673792641`. The production website needs the new consent UI in this package before it can trigger. It uses the [image pixel](https://developers.facebook.com/documentation/meta-pixel/advanced) from the supplied snippet, without an unconditional fallback, Meta JavaScript SDK, advanced matching, product information or order values. There is no Meta Conversions API or purchase tracking. The only new data-layer event is `aa_meta_page_view`.
+
+The Meta checkbox starts unchecked. Existing analytics permission never implies Meta permission. The site requires a direct visit to an approved URL, analytics consent, separate advertising consent and no Global Privacy Control signal. GTM independently requires `analytics_storage`, the exact event, an approved page URL and a Secure host-only `__Host-aa_meta_ads` cookie equal to `on`. Unchecking Meta and saving Analytics settings removes this cookie. Decline all clears it too. The ad-related Google consent categories stay denied.
+
+After the website push, check [Events Manager](https://business.facebook.com/events_manager2/) for the pixel. In a fresh browser, try the following.
+
+1. Directly open https://aminoauditor.com/articles/ and choose Allow analytics with the Meta box clear. Expect one GA4 page view and no Meta request.
+2. Open Analytics settings, select Meta and choose Allow both. Expect a single PageView image request to www.facebook.com/tr for the correct pixel, with no extra GA4 page view on this existing page. Check Meta's own event receipt separately.
+3. Directly open https://aminoauditor.com/methodology/ from the address bar without query, fragment or referring link. Expect one view per service. Catalog, individual articles, peptide and vendor pages must have neither.
+4. Uncheck Meta in Analytics settings and select Allow analytics. Visit a clean approved URL and verify that Meta stays off. Repeat with Decline all and verify that both stay off. For immediate Meta rollback, restore GTM version 2. That retains GA4.
+
+Google Ads, UET, TikTok, Reddit and session recording are off. Review [Meta's business data rules](https://www.facebook.com/business/data-privacy/compliance) and any account-specific restrictions before expanding the tag beyond these pages.
 
 ## First-party measurement
 

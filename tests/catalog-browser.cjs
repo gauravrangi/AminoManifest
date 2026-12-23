@@ -42,6 +42,12 @@ const save=async (page,name)=>{
       await Promise.all([page.waitForEvent('load'),page.locator('[data-choice="'+choice+'"]').click()]);
     };
     await open('/?utm_source=journal&utm_medium=email&utm_campaign=launch_01');
+    const metaBox=page.locator('[data-meta-choice]');
+    const metaCookie=async()=> (await page.context().cookies()).find(c=>c.name==='__Host-aa_meta_ads');
+    const metaViews=async()=>page.evaluate(()=> (window.dataLayer||[]).filter(v=>v.event==='aa_meta_page_view'));
+    const settings=()=>page.locator('footer [data-privacy-settings]').click();
+    assert(!await metaBox.isChecked());
+    assert(!await metaCookie());
     await save(page,'home');
     assert.equal(await page.locator('#cards article').count(),19);
     assert.equal(events.length+external.length,0);
@@ -151,6 +157,46 @@ const save=async (page,name)=>{
       assert(external.every(url=>url===expected));
     }else assert.equal(external.length,0);
     external.length=0;
+    if(config.googleTag==='GTM-W7R888RC'){
+      await open('/articles/');
+      assert.deepEqual(await metaViews(),[]);
+      assert(!await metaCookie());
+      await settings();
+      await metaBox.check();
+      await page.locator('[data-choice=on]').click();
+      const mc=await metaCookie();
+      assert(mc.secure&&mc.value==='on'&&mc.domain==='aminoauditor.com'&&mc.path==='/');
+      assert.deepEqual(await metaViews(),[{event:'aa_meta_page_view'}]);
+      await settings();
+      await page.locator('[data-choice=on]').click();
+      assert.equal((await metaViews()).length,1);
+      for(const url of ['/methodology/','/articles/']){
+        await open(url);
+        assert.deepEqual(await metaViews(),[{event:'aa_meta_page_view'}]);
+        assert.equal(await page.evaluate(()=>dataLayer.filter(s=>s.event==='aa_public_view').length),1);
+      }
+      for(const p of ['/','/peptides/','/peptides/ghk-cu/','/vendors/','/articles/price-per-unit/','/articles/?utm_source=test','/methodology/#prices']){
+        await open(p);assert.equal((await metaViews()).length,0,p);
+      }
+      await page.goto(host+'/articles/',{referer:host+'/peptides/'});
+      assert.deepEqual(await metaViews(),[]);
+      await open('/methodology/');
+      await settings();await metaBox.uncheck();
+      await page.locator('[data-choice=on]').click();
+      assert(!await metaCookie());
+      await open('/articles/');
+      assert.deepEqual(await metaViews(),[]);
+      assert.equal(await page.evaluate(()=>dataLayer.filter(s=>s.event==='aa_public_view').length),1);
+      await settings();await metaBox.check();await choose('off');
+      assert(!await metaCookie());
+      assert.deepEqual(await metaViews(),[]);
+      await settings();assert(!await metaBox.isChecked());
+      await metaBox.check();await choose('on');
+      assert.deepEqual(await metaViews(),[{event:'aa_meta_page_view'}]);
+      await settings();await metaBox.uncheck();await page.locator('[data-choice=on]').click();
+      assert(!await metaCookie());
+    }
+    external.length=0;
     tag='G-TEST00001';
     for(const path of ['/','/articles/?utm_campaign=launch','/articles/price-per-unit/','/peptides/ghk-cu/','/vendors/'])await open(path);
     assert.equal(external.length,0);
@@ -167,7 +213,19 @@ const save=async (page,name)=>{
     await choose('on');
     assert.equal(await page.evaluate(()=>dataLayer.filter(x=>x.event==='aa_public_view').length),1);
     assert.equal(external.length,2);
+    await page.context().addCookies([{name:'aa_counted',value:'2026-12-23',domain:'aminoauditor.com',path:'/go',secure:true}]);
+    await page.context().addCookies([{name:'__Host-aa_meta_ads',value:'on',url:host,secure:true}]);
+    const eventCount=events.length;
+    await page.addInitScript(()=>Object.defineProperty(navigator,'globalPrivacyControl',{value:true}));
+    await open('/articles/');
+    assert(!(await page.context().cookies()).some(c=>c.name==='aa_counted'));
+    assert(!await metaCookie());
+    assert.deepEqual(await metaViews(),[]);
+    assert.equal(external.length,2);
+    assert.equal(events.length,eventCount);
+    await open('/?utm_source=private');
+    assert.equal(await page.locator('#cards a[href*="utm_source"]').count(),0);
     assert.deepEqual(errors,[]);
-    console.log('Passed 19 Evidence tabs, vendor selection, 4 widths, consent, UTM carryover and isolated Google loader tests.');
+    console.log('Passed 19 Evidence tabs, vendor selection, 4 widths, consent, GPC, UTM carryover, GA4 and separate Meta event tests.');
   } finally { await browser.close() }
 })().catch(err=>{console.error(err);process.exitCode=1});

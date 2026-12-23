@@ -1,4 +1,4 @@
-// Optional audience measurement. No advertising pixels, automatic link collection or user IDs.
+// Analytics and Meta advertising have separate opt-ins. Neither option is required for vendor links.
 (() => {
   'use strict';
   const cookie = 'aa_measure';
@@ -10,6 +10,21 @@
     catch { return 'off'; }
   };
   const enabled = () => preference() === 'on';
+  const production = location.origin === 'https://aminoauditor.com';
+  const adCookie = '__Host-aa_meta_ads';
+  const metaAllowed = () => {
+    if (!production || !enabled()) return false;
+    try { return document.cookie.split(';').some(c=>c.trim()===adCookie+'=on'); }
+    catch { return false; }
+  };
+  function rememberMeta(allow) {
+    if (!production) return;
+    try {
+      document.cookie=adCookie+(allow && enabled()?'=on; Max-Age=15552000':'=; Max-Age=0')+
+        '; Path=/; Secure; SameSite=Lax';
+    } catch {}
+  }
+  let sendOptionalView=()=>{};
   const labels = ['utm_source', 'utm_medium', 'utm_campaign'];
   function campaign() {
     if (!enabled()) return new URLSearchParams();
@@ -40,13 +55,22 @@
   const panel = document.createElement('section');
   panel.setAttribute('aria-label','Analytics preferences');
   panel.className='aa-choice';
-  panel.innerHTML=`<div><strong>Optional analytics</strong><p>Allow usage counts, campaign tracking and optional Google Analytics on general pages? We count store redirects separately. Store links work either way. <a href="/#privacy">Privacy policy</a></p></div>
-    <div class="aa-buttons"><button type="button" data-choice="off">Decline</button><button type="button" data-choice="on">Allow</button></div>`;
+  panel.innerHTML=`<div><strong>Optional analytics</strong><p>Allow usage counts, campaign tracking and Google Analytics on general pages? We count store redirects separately. <a href="/#privacy">Privacy policy</a></p>
+    <label class="aa-meta-choice"><input type="checkbox" autocomplete="off" data-meta-choice><span>Also share page views with Meta for advertising on the Articles index and Methodology page. Optional.</span></label></div>
+    <div class="aa-buttons"><button type="button" data-choice="off">Decline all</button><button type="button" data-choice="on">Allow analytics</button></div>`;
   document.body.append(panel);
   const policyLink=panel.querySelector('a');
+  const adBox=panel.querySelector('[data-meta-choice]');
+  const accept=panel.querySelector('[data-choice=on]');
+  const choiceLabel=()=>{accept.textContent=adBox.checked?'Allow both':'Allow analytics'};
+  adBox.addEventListener('change',choiceLabel);
   function showChoice(open) {
     panel.hidden=!open;
-    panel.querySelector('[data-choice=on]').disabled=gpc();
+    accept.disabled=gpc();
+    adBox.disabled=gpc()||!production;
+    adBox.checked=metaAllowed();
+    choiceLabel();
+    panel.querySelector('strong').textContent='Optional analytics';
     if (gpc()) panel.querySelector('strong').textContent='Global Privacy Control · analytics off';
     document.body.classList.toggle('aa-choosing',open);
   }
@@ -56,6 +80,8 @@
   });
   policyLink.addEventListener('click',()=>showChoice(false));
   function clearTracking() {
+    rememberMeta(false);
+    try { document.cookie='aa_counted=; Max-Age=0; Path=/go; Secure; SameSite=Lax'; } catch {}
     try { sessionStorage.removeItem(campaignKey); } catch {}
     try {
       for(const pair of document.cookie.split(';')) {
@@ -69,13 +95,16 @@
   panel.addEventListener('click',e=>{
     const choice=e.target.dataset.choice;
     if (!choice) return;
+    const allowMeta=choice==='on' && adBox.checked && !gpc();
     try {
       document.cookie=cookie+'='+choice+'; Path=/; Max-Age=15552000; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');
     } catch {}
     if (!enabled()) clearTracking();
+    else rememberMeta(allowMeta);
     showChoice(false);
     // Reload to remove third-party runtimes and rebuild existing redirect links.
     if (choice===preference() && location.protocol!=='file:' && choice!==initial) location.reload();
+    else if (allowMeta) sendOptionalView();
   });
   const initial=preference();
   showChoice(!initial && location.protocol!=='file:' && location.hash!=='#privacy');
@@ -95,7 +124,9 @@
   // Keep the catalog, individual articles, profiles, redirects and admin completely outside Google.
   const safePages = new Map([['/articles/','Articles'],['/methodology/','How prices work']]);
   const title=safePages.get(location.pathname);
-  if(location.origin!=='https://aminoauditor.com' || !title || location.search || location.hash || document.referrer) return;
+  const cleanPage=()=>production && title && !document.referrer &&
+    location.href===location.origin+location.pathname && safePages.get(location.pathname)===title;
+  if(!cleanPage()) return;
   const id=document.querySelector('meta[name="aa-google"]')?.content;
   if(!/^(GTM|G)-[A-Z0-9]{6,16}$/.test(id||'')) return;
   const container=id.startsWith('GTM-');
@@ -109,6 +140,15 @@
   if(container){
     layer.push({'gtm.start':Date.now(),event:'gtm.js'});
     layer.push({event:'aa_public_view',...fields});
+    // GTM v3 also checks the consent cookie, analytics_storage and exact public URL.
+    // No Meta SDK, automatic events, or unconditional noscript fallback.
+    let sent=false;
+    sendOptionalView=()=>{
+      if(sent || id!=='GTM-W7R888RC' || !metaAllowed() || !cleanPage())return;
+      sent=true;
+      layer.push({event:'aa_meta_page_view'});
+    };
+    sendOptionalView();
   }else{
     window.gtag=tag;
     tag('js',new Date());

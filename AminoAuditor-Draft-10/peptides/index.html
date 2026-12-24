@@ -32,8 +32,9 @@
 <script defer src="/assets/directory.js?v=4492c50b3110"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"Research Peptide Price Index","numberOfItems":19,"itemListElement":[{"@type":"ListItem","position":1,"name":"GHK-Cu","url":"https://aminoauditor.com/peptides/ghk-cu/"},{"@type":"ListItem","position":2,"name":"TB-500","url":"https://aminoauditor.com/peptides/tb-500/"},{"@type":"ListItem","position":3,"name":"CJC-1295 (No DAC)","url":"https://aminoauditor.com/peptides/cjc-1295/"},{"@type":"ListItem","position":4,"name":"Ipamorelin","url":"https://aminoauditor.com/peptides/ipamorelin/"},{"@type":"ListItem","position":5,"name":"Sermorelin","url":"https://aminoauditor.com/peptides/sermorelin/"},{"@type":"ListItem","position":6,"name":"MOTS-C","url":"https://aminoauditor.com/peptides/mots-c/"},{"@type":"ListItem","position":7,"name":"PT-141 (Bremelanotide)","url":"https://aminoauditor.com/peptides/pt-141/"},{"@type":"ListItem","position":8,"name":"Selank","url":"https://aminoauditor.com/peptides/selank/"},{"@type":"ListItem","position":9,"name":"Semax","url":"https://aminoauditor.com/peptides/semax/"},{"@type":"ListItem","position":10,"name":"SNAP-8","url":"https://aminoauditor.com/peptides/snap-8/"},{"@type":"ListItem","position":11,"name":"KPV","url":"https://aminoauditor.com/peptides/kpv/"},{"@type":"ListItem","position":12,"name":"Glutathione","url":"https://aminoauditor.com/peptides/glutathione/"},{"@type":"ListItem","position":13,"name":"Semaglutide","url":"https://aminoauditor.com/peptides/semaglutide/"},{"@type":"ListItem","position":14,"name":"Tirzepatide","url":"https://aminoauditor.com/peptides/tirzepatide/"},{"@type":"ListItem","position":15,"name":"Retatrutide","url":"https://aminoauditor.com/peptides/retatrutide/"},{"@type":"ListItem","position":16,"name":"KLOW-80","url":"https://aminoauditor.com/peptides/klow-80/"},{"@type":"ListItem","position":17,"name":"GLOW-70","url":"https://aminoauditor.com/peptides/glow-70/"},{"@type":"ListItem","position":18,"name":"BPC-157 + TB-500","url":"https://aminoauditor.com/peptides/bpc-tb-5-5/"},{"@type":"ListItem","position":19,"name":"CJC + Ipamorelin","url":"https://aminoauditor.com/peptides/cjc-ipamorelin/"}]}</script>
 <script defer src="/assets/measurement.js?v=dd336d297460"></script>
-<link rel="stylesheet" href="/assets/calculator.css?v=944706acf736">
-<script defer src="/assets/calculator.js?v=0b98c577c8e6"></script>
+
+<link rel="stylesheet" href="/assets/calculator.css?v=f395eb85f564">
+<script defer src="/assets/calculator.js?v=26290cd1c4c4"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Catalog","item":"https://aminoauditor.com/"},{"@type":"ListItem","position":2,"name":"Peptides","item":"https://aminoauditor.com/peptides/"}]}</script>
 </head><body>
 <div class="shell">
@@ -71,7 +72,7 @@
         <div class="lab-entry">
     <label for="lab-mass">Total mass</label>
     <div class="lab-field">
-      <input id="lab-mass" type="text" inputmode="decimal" maxlength="18" placeholder="0" spellcheck="false" aria-describedby="lab-error" required>
+      <input id="lab-mass" type="text" inputmode="decimal" placeholder="0" spellcheck="false" aria-describedby="lab-error" required>
       <select id="mass-unit" aria-label="Mass unit">
         <option value="1">mg</option><option value="0.001">µg</option><option value="1000">g</option>
       </select>
@@ -79,21 +80,48 @@
         <div class="lab-entry">
     <label for="lab-volume">Final solution volume</label>
     <div class="lab-field">
-      <input id="lab-volume" type="text" inputmode="decimal" maxlength="18" placeholder="0" spellcheck="false" aria-describedby="lab-error" required>
+      <input id="lab-volume" type="text" inputmode="decimal" placeholder="0" spellcheck="false" aria-describedby="lab-error" required>
       <select id="volume-unit" aria-label="Volume unit">
         <option value="1">mL</option><option value="0.001">µL</option><option value="1000">L</option>
       </select>
     </div></div>
+        <div class="lab-entry">
+    <label for="lab-target">Desired amount</label>
+    <div class="lab-field">
+      <input id="lab-target" type="text" inputmode="decimal" placeholder="0" spellcheck="false" aria-describedby="lab-error">
+      <select id="target-unit" aria-label="Desired amount unit">
+        <option value="0.001">µg</option><option value="1">mg</option>
+      </select>
+    </div></div>
+        <fieldset class="lab-size">
+          <legend>U-100 syringe capacity</legend>
+          <div><label><input type="radio" name="capacity" value="30"><span>0.3 mL</span></label><label><input type="radio" name="capacity" value="50"><span>0.5 mL</span></label><label><input type="radio" name="capacity" value="100" checked><span>1 mL</span></label></div>
+        </fieldset>
         <p id="lab-error" role="alert" hidden></p>
       </div>
       <div class="lab-answer">
+        <div class="lab-reading">
+          <label for="lab-draw">U-100 syringe reading</label>
+          <output id="lab-draw" for="lab-mass lab-volume lab-target mass-unit volume-unit target-unit" aria-live="polite" aria-atomic="true">
+            <span><b id="lab-units">—</b> <span id="lab-unit-name">units</span></span>
+            <span><b id="lab-ml">—</b> mL</span>
+          </output>
+          <div class="lab-scale" aria-hidden="true">
+            <div class="lab-track"><div id="lab-fill" hidden></div></div>
+            <div id="lab-marks"></div>
+          </div>
+          <p id="lab-hint" role="status"></p>
+        </div>
+        <div class="lab-concentration">
         <label for="lab-result">Concentration</label>
         <output id="lab-result" for="lab-mass lab-volume mass-unit volume-unit" aria-live="polite" aria-atomic="true"><span><b>—</b> mg/mL</span> <span><b>—</b> µg/mL</span></output>
         <p id="lab-formula">Total mass ÷ final solution volume</p>
+        </div>
       </div>
     </form>
-    <noscript>Enable JavaScript to calculate concentration. Divide the total mass in mg by the final volume in mL.</noscript>
-    <p class="lab-notice">For laboratory research only. This tool calculates concentration. It does not provide dosing or preparation instructions. Values stay in this browser tab.</p>
+    <noscript>Enable JavaScript to calculate concentration and volume. Divide the total mass in mg by the final volume in mL to find the concentration.</noscript>
+    <p class="lab-notice"><strong>U-100 only.</strong> 100 scale units equal 1 mL. Check the markings on your syringe. Scale units measure volume, not peptide potency.</p>
+    <p class="lab-notice">For laboratory research only. No dose or injection recommendations. Values stay in this browser tab.</p>
   </div></details><div id="index-tools" hidden>
     <div class="index-bar">
       <label class="index-search"><span aria-hidden="true"></span><input id="index-search" aria-label="Search compounds" placeholder="Search by name, topic or size" type="search" maxlength="80" autocomplete="off"></label>

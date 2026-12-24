@@ -1,4 +1,4 @@
-// Run with Node 22+ after editing catalog.js, compounds.json, articles.json or config.json.
+// Run with Node 22+ after editing catalog.js, compounds.json, coas.json, articles.json or config.json.
 import {readFileSync,writeFileSync,mkdirSync,existsSync,unlinkSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {runInNewContext} from 'node:vm';
@@ -19,7 +19,7 @@ function versionConsent(html){
     assert(url,'Missing consent asset '+file);
     html=html.replace(url[0],file+'?v='+version);
   }
-  return html.replace(/assets\/(app|directory|catalog|pricing|site|reader|navigation)\.(js|css)(?:\?v=[0-9a-f]+)?(?=")/g,(_,name,ext)=>{
+  return html.replace(/assets\/(app|directory|catalog|pricing|site|reader|navigation|compare|catalog-view|search|shipping|handoff)\.(js|css)(?:\?v=[0-9a-f]+)?(?=")/g,(_,name,ext)=>{
     const path='assets/'+name+'.'+ext;
     return path+'?v='+createHash('sha256').update(read(path).replace(/\r\n/g,'\n')).digest('hex').slice(0,12);
   });
@@ -34,6 +34,43 @@ const live=vendors.filter(v=>v.status==='live');
 const byID=new Map(live.map(v=>[v.id,v]));
 const productMap=new Map(products.map(p=>[p.key,p]));
 const quotes=offersBySize.filter(o=>byID.has(o.vendor)).map(o=>priceBreakdown(o,byID.get(o.vendor)));
+// These references describe published samples. Offers have no shipping lot IDs.
+const shipping=JSON.parse(read('../scripts/shipping.json'));
+for(const [id,rule] of Object.entries(shipping)){
+  const v=vendors.find(v=>v.id===+id);
+  if(!v)continue;
+  const link=new URL(rule.source);
+  assert(link.protocol==='https:'&&link.hostname.replace(/^www\./,'')===new URL(v.store_url).hostname.replace(/^www\./,''),'Invalid shipping source');
+  assert(['net','gross','unspecified'].includes(rule.basis));
+  assert(Number.isSafeInteger(rule.free)&&rule.free>=0);
+  assert(rule.fee===null||Number.isSafeInteger(rule.fee)&&rule.fee>=0);
+  assert(/^\d{4}-\d{2}-\d{2}$/.test(rule.checked));
+}
+const evidence=JSON.parse(read('../scripts/coas.json'));
+const reportKey=q=>[q.vendor,q.product,q.size].join('|');
+const reports=new Map();
+function checkDocument(id,raw,report=false){
+  const v=byID.get(Number(id));
+  assert(v,'Unknown or inactive COA vendor '+id);
+  const u=new URL(raw);
+  if(report && v.id===1 && /^https:\/\/mistraldiagnostics\.com\/coa\/\d+$/.test(raw))return;
+  const host=new URL(v.store_url).hostname.replace(/^www\./,'');
+  assert(u.protocol==='https:' && !u.username && !u.password && !u.port &&
+    !u.search && !u.hash && u.pathname!=='/' && u.href===raw &&
+    [host,'www.'+host].includes(u.hostname), 'Invalid documentation URL for '+v.name);
+}
+for(const [vendor,url] of Object.entries(evidence.directories))checkDocument(vendor,url);
+const sources=new Set(Object.values(evidence.directories));
+for(const r of evidence.reports){
+  const key=reportKey(r);
+  checkDocument(r.vendor,r.url,true);
+  assert(quotes.some(q=>reportKey(q)===key),'No exact listing for '+key);
+  assert(!reports.has(key) && !sources.has(r.url),'Duplicate COA or library URL for '+key);
+  assert(r.lab && (r.lot===null || r.lot) && ['Tested','Released','Issued','Analyzed','Reported'].includes(r.when),key);
+  assert(/^\d{4}-\d{2}-\d{2}$/.test(r.date) && new Date(r.date).toISOString().slice(0,10)===r.date,key);
+  reports.set(key,r);
+  sources.add(r.url);
+}
 const escape=text=>String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const date=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-US',{dateStyle:'long',timeZone:'UTC'});
 const stamp=date(config.catalogDate);
@@ -169,7 +206,9 @@ home=replace(home,'directory',`<details class="aa-index"><summary>Browse all pep
 <div>${render(products,p=>urlLink(dossier(p),p.name))} ${urlLink('/peptides/','Full index ↗')}</div></details>`);
 const summaries=Object.fromEntries(products.map(p=>[p.key,research[p.key].summary]));
 home=replace(home,'header',masthead('/')+'\n<script type="application/json" id="aa-notes">'+
-  JSON.stringify(summaries).replaceAll('<','\\u003c')+'</script>');
+  JSON.stringify(summaries).replaceAll('<','\\u003c')+'</script>\n<script type="application/json" id="aa-coas">'+
+  JSON.stringify(evidence).replaceAll('<','\\u003c')+'</script>');
+home=home.replace('<!-- /aa:header -->','<script type="application/json" id="aa-shipping">'+JSON.stringify(shipping).replaceAll('<','\\u003c')+'</script>\n<!-- /aa:header -->');
 pages.set('/',home);
 // Only the large vial artwork uses the homepage color filters.
 const ink=home.match(/<svg [^>]*>\s*<defs>\s*<filter id="ink-[\s\S]*?<\/svg>/)[0];
@@ -196,6 +235,7 @@ ${path==='/peptides/'?'<script defer src="/assets/directory.js"></script>':''}
 ${path==='/peptides/'?structured({'@type':'ItemList',name:title,numberOfItems:products.length,
   itemListElement:products.map((p,i)=>({'@type':'ListItem',position:i+1,name:p.name,url:origin+dossier(p)}))}):''}
 <script defer src="/assets/measurement.js"></script>
+${compound||path.startsWith('/vendors/')&&path!=='/vendors/'?'<script defer src="/assets/handoff.js"></script><link rel="stylesheet" href="/assets/handoff.css">':''}
 ${path==='/peptides/'||path==='/calculator/'?'<link rel="stylesheet" href="'+calculatorFiles[0]+'">\n<script defer src="'+calculatorFiles[1]+'"></script>':''}
 ${schema}${articleData}
 </head><body${article?' data-article="true"':''}>
@@ -216,7 +256,7 @@ const list=rows=>`<div class="listing">${render(rows,([path,name,summary])=>`<a 
 const storyList=data=>list(data.map(a=>[artLink(a),a.title,a.summary]));
 const byProduct=p=>quotes.filter(q=>q.product===p.key);
 const sizes=qs=>[...new Set(qs.map(q=>q.size))].sort((a,b)=>parseFloat(a)-parseFloat(b));
-const terms=v=>v.first_single_pct?'30% on eligible first-order single vials, 10% on repeat orders':
+const terms=v=>quotes.find(o=>o.vendor===v.id)?.check.blocked?'Discount unavailable':v.first_single_pct?'30% on eligible first-order single vials, 10% on repeat orders':
   v.over_cents?'Automatic 10% on first orders over $200 at this store':v.buyer_discount_pct==null?'Discount rate unconfirmed':
   v.buyer_discount_pct+'% off'+(v.discount_first_only?' first orders':'');
 const priceNote=`<p class="note">Catalog from ${stamp}. Selected prices checked through ${lastReview}. Estimates use returning-customer terms before tax and shipping. Unconfirmed discounts are excluded from estimates. Listings may have changed. <a href="/methodology/">How we calculate prices</a></p>`;
@@ -225,8 +265,8 @@ function calculator(inline=false){
   const entry=(field,title,units)=>`<div class="lab-entry">
     <label for="lab-${field}">${title}</label>
     <div class="lab-field">
-      <input id="lab-${field}" type="text" inputmode="decimal" maxlength="18" placeholder="0" spellcheck="false" aria-describedby="lab-error" required>
-      <select id="${field}-unit" aria-label="${field==='mass'?'Mass':'Volume'} unit">
+      <input id="lab-${field}" type="text" inputmode="decimal" placeholder="0" spellcheck="false" aria-describedby="lab-error"${field==='target'?'':' required'}>
+      <select id="${field}-unit" aria-label="${field==='mass'?'Mass':field==='volume'?'Volume':'Desired amount'} unit">
         ${units.map(([name,scale])=>'<option value="'+scale+'">'+name+'</option>').join('')}
       </select>
     </div></div>`;
@@ -236,18 +276,38 @@ function calculator(inline=false){
         <div class="lab-bar"><span>Sample details</span><button class="lab-reset" type="reset">Reset</button></div>
         ${entry('mass','Total mass',[['mg',1],['µg',0.001],['g',1000]])}
         ${entry('volume','Final solution volume',[['mL',1],['µL',0.001],['L',1000]])}
+        ${entry('target','Desired amount',[['µg',0.001],['mg',1]])}
+        <fieldset class="lab-size">
+          <legend>U-100 syringe capacity</legend>
+          <div>${[30,50,100].map(n=>`<label><input type="radio" name="capacity" value="${n}"${n===100?' checked':''}><span>${n/100} mL</span></label>`).join('')}</div>
+        </fieldset>
         <p id="lab-error" role="alert" hidden></p>
       </div>
       <div class="lab-answer">
+        <div class="lab-reading">
+          <label for="lab-draw">U-100 syringe reading</label>
+          <output id="lab-draw" for="lab-mass lab-volume lab-target mass-unit volume-unit target-unit" aria-live="polite" aria-atomic="true">
+            <span><b id="lab-units">—</b> <span id="lab-unit-name">units</span></span>
+            <span><b id="lab-ml">—</b> mL</span>
+          </output>
+          <div class="lab-scale" aria-hidden="true">
+            <div class="lab-track"><div id="lab-fill" hidden></div></div>
+            <div id="lab-marks"></div>
+          </div>
+          <p id="lab-hint" role="status"></p>
+        </div>
+        <div class="lab-concentration">
         <label for="lab-result">Concentration</label>
         <output id="lab-result" for="lab-mass lab-volume mass-unit volume-unit" aria-live="polite" aria-atomic="true"><span><b>—</b> mg/mL</span> <span><b>—</b> µg/mL</span></output>
         <p id="lab-formula">Total mass ÷ final solution volume</p>
+        </div>
       </div>
     </form>
-    <noscript>Enable JavaScript to calculate concentration. Divide the total mass in mg by the final volume in mL.</noscript>
-    <p class="lab-notice">For laboratory research only. This tool calculates concentration. It does not provide dosing or preparation instructions. Values stay in this browser tab.</p>
+    <noscript>Enable JavaScript to calculate concentration and volume. Divide the total mass in mg by the final volume in mL to find the concentration.</noscript>
+    <p class="lab-notice"><strong>U-100 only.</strong> 100 scale units equal 1 mL. Check the markings on your syringe. Scale units measure volume, not peptide potency.</p>
+    <p class="lab-notice">For laboratory research only. No dose or injection recommendations. Values stay in this browser tab.</p>
   </div>`;
-  return inline?'<details id="calculator" class="lab-tool"><summary>Reconstitution calculator</summary>'+form+'</details>':'<section id="calculator" class="lab-tool" aria-label="Concentration calculator">'+form+'</section>';
+  return inline?'<details id="calculator" class="lab-tool"><summary>Reconstitution calculator</summary>'+form+'</details>':'<section id="calculator" class="lab-tool" aria-label="Concentration and volume calculator">'+form+'</section>';
 }
 const topics=[
   ['GLP-1 receptors',['semaglutide','tirzepatide','retatrutide']],
@@ -304,13 +364,23 @@ function bibliography(p){
       return `<li><a href="${escape(url)}" target="_blank" rel="noopener noreferrer">${escape(name)} <span aria-hidden="true">↗</span></a></li>`;
     })}</ul></section>`;
 }
-const table=(rows,product)=>`<div class="scroll" tabindex="0" role="region" aria-label="Prices by package"><table><thead><tr><th>${product?'Vendor':'Compound'}</th><th>Size</th><th>List</th><th>Code</th><th>After code</th></tr></thead><tbody>
+function transfer(q,v){
+ if(q.state!=='listed')return '';
+ const ref=new URLSearchParams({v:v.slug,p:q.product,s:q.size,u:q.order_url||v.store_url,via:'dossier'});
+ const shouldCopy=q.direct&&!q.check.blocked;
+ const label=!q.direct?'Visit store':shouldCopy?'Copy code &amp; open product':'Open product';
+ return `<a class="jump" data-source-link href="/go?${escape(ref.toString())}" target="_blank" rel="noopener noreferrer sponsored" ${shouldCopy?'data-handoff="'+escape(v.affiliate_code)+'"':''}>${label} ↗</a>`;
+}
+const table=(rows,product)=>`<div class="scroll" tabindex="0" role="region" aria-label="Prices by package"><table><thead><tr><th>${product?'Vendor':'Compound'}</th><th>Size</th><th>List</th><th>Code</th><th>After code</th><th>Destination</th></tr></thead><tbody>
 ${render(rows,q=>{
   const v=byID.get(q.vendor),p=productMap.get(q.product);
-  return `<tr><td>${product?urlLink(profile(v),v.name):urlLink(dossier(p)+"#size-"+sizes(byProduct(p)).indexOf(q.size),p.name)}${q.note?'<small>'+escape(q.note)+'</small>':''}<small>${q.reviewed?'Checked '+date(q.reviewed):'Snapshot '+stamp}</small></td><td>${escape(q.size)}</td><td>${usd(q.cents)}</td><td>${escape(v.affiliate_code||'—')}</td><td>${q.out?'Sold out':q.est==null?'Unconfirmed':usd(q.est)}</td></tr>`;
+  const report=reports.get(reportKey(q));
+  const evidenceURL=unitURL(p,q.size).replace('#package-','#coa-')+'-'+v.id;
+  const source=report?'<small>'+urlLink(evidenceURL,report.lot?'COA · Lot '+report.lot:'COA · No lot ID')+'</small>':evidence.directories[v.id]?'<small>'+urlLink(evidenceURL,'Library only')+'</small>':'<small>No COA link</small>';
+  return `<tr><td>${product?urlLink(profile(v),v.name):urlLink(dossier(p)+"#size-"+sizes(byProduct(p)).indexOf(q.size),p.name)}${q.note?'<small>'+escape(q.note)+'</small>':''}<small>${q.reviewed?'Price '+date(q.reviewed):'Snapshot '+stamp}</small><small>${q.out?'Sold out':q.note==='Backorder'?'Backorder':'Listed'} · ${date(q.stock_checked||q.reviewed||config.catalogDate)}</small>${source}</td><td>${escape(q.size)}</td><td>${usd(q.cents)}</td><td>${q.check.blocked?'—':escape(v.affiliate_code||'—')}<small>${escape(q.check.text)}</small></td><td>${q.out?'Sold out':q.est==null?'Unconfirmed':usd(q.est)}</td><td>${transfer(q,v)}</td></tr>`;
 })}</tbody></table></div>`;
 page({path:'/calculator/',section:'/calculator/',eyebrow:'AminoAuditor // Lab tools',title:'Reconstitution calculator',
-  description:'Enter the total mass and final solution volume to see the concentration in mg/mL and µg/mL.',
+  description:'Calculate concentration and convert a desired amount to mL and U-100 syringe units.',
   body:calculator()});
 page({path:'/peptides/',section:'/peptides/',eyebrow:'Index // '+products.length+' compounds',title:'Research Peptide Price Index',
   description:'See what researchers study each compound for. Select a name to explore the evidence and compare prices by vial size.',
@@ -324,13 +394,17 @@ for(const p of products){
   const rows=packs.map((size,i)=>{
     const subset=qs.filter(q=>q.size===size).sort((a,b)=>(a.est??Infinity)-(b.est??Infinity)||a.cents-b.cents);
     const best=subset.find(q=>q.est!=null);
-    const summary=best?`Lowest confirmed estimate ${usd(best.est)} · ${escape(best.store)}`:'No confirmed estimate';
+    const summary=best?`Lowest estimate ${usd(best.est)} · ${escape(best.store)}`:'No confirmed estimate';
     return `<section id="size-${i}"><h2>${escape(size)}</h2><div class="actions"><p>${summary}</p><a class="cta" href="${unitURL(p,size)}">Compare in catalog →</a></div>${table(subset,true)}</section>`;
   }).join('\n');
   page({path:dossier(p),section:'/peptides/',title:p.name+' Price Comparison',heading:p.name+' prices',image:img(p),compound:p,stores,
     description:`Compare ${p.name} listings from ${stores} ${stores===1?'vendor':'vendors'} for ${packs.join(', ')}. See list prices, codes and estimates for each package.`,
     eyebrow:'Spec // '+p.num+' · '+p.kind,body:'<div id="prices">'+priceNote+rows+'</div>'+bibliography(p)+
-      block('Evidence and sources',`<p>These ${qs.length} listings come from the AminoAuditor catalog. No matching lot reports are attached to this snapshot. Open the catalog dossier for source links and price details. ${urlLink('/peptides/','All compounds')}</p>`)+
+      block('Certificates of analysis',`<p>Compare the product, size and lot on your vial with the original COA. A published report covers the sample tested. The vendor may ship a different lot.</p>`+
+        list(packs.map(size=>{
+          const count=qs.filter(q=>q.size===size && reports.has(reportKey(q))).length;
+          return [unitURL(p,size).replace('#package-','#coa-'),p.name+' · '+size,count?count+' published '+(count===1?'report':'reports')+' →':'Check vendor sources →'];
+        })))+
       block('Related comparisons',otherCompounds(p))+
       (related.length?block('Related reading',storyList(related)):block(journal,'<p>'+urlLink('/articles/','Read about pricing, discount rules and evidence')+'</p>'))});
 }
@@ -347,8 +421,8 @@ page({path:'/methodology/',section:'/methodology/',eyebrow:'Method // Pricing',t
   description:'How we use posted prices, calculate discounts, rank eligible offers and handle missing documentation.',
   body:'<div class="copy">'+[
     ['01 · Match the package',`Our catalog has ${quotes.length} entries from ${live.length} affiliate vendors. We group matching packages. We compare mass separately from volume and keep blends distinct from their individual ingredients. We do not claim to cover every market or vendor.`],
-    ['02 · Calculate the estimate','Apply one eligible discount to the listed order unit and round to the nearest cent. For example, $34.99 at 20% off rounds to $27.99. Divide the rounded result by the listed amount for a unit cost. We exclude sales tax, shipping, code stacking and free units.'],
-    ['03 · Compare like orders','These pages use returning-customer rates. In the catalog, enable first-order terms only if eligible. The Manifest checks minimums by store. Sold-out listings and unconfirmed rates have no ranked estimate. We have not verified all offers at checkout.'],
+    ['02 · Calculate the estimate','Apply one eligible discount to the listed order unit and round to the nearest cent. For example, $34.99 at 20% off rounds to $27.99. Divide the rounded result by the listed amount for a unit cost. Catalog prices exclude tax, shipping, code stacking and free units. Manifest compares standard shipping for the contiguous US. If the threshold basis is unspecified and gross and discounted totals give different answers, the fee remains unknown. A quote you enter applies only to that store and basket.'],
+    ['03 · Compare like orders','These pages use returning-customer rates. In the catalog, enable first-order terms only if eligible. The Manifest checks minimums by store. Sold-out listings and unconfirmed or expired discounts have no ranked estimate. A price observation does not verify a coupon. Code feedback is a signal for review. Only reports with a lot identifier qualify for the lot filter. We have not verified all offers at checkout.'],
     ['04 · Disclose commercial relationships','AminoAuditor may earn commissions on affiliate links and codes. The price sort uses estimated prices, without a commission factor. A vendor listing is not a certification of product quality.'],
     ['05 · Publish corrections','Our articles distinguish dated catalog observations from hypothetical calculations. We identify the author and revision date. For a correction, send the public listing, size and date to holisticagrangi@gmail.com. Please leave out health, payment and order information.']
   ].map(([h,t])=>block(h,'<p>'+escape(t)+'</p>')).join('')+'</div>'+block('Further reading',storyList(articles))});

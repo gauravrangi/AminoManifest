@@ -10,7 +10,7 @@ const groups=new Map();
 for(const q of offersBySize){
   if(q.reviewed!==date||q.state!=='listed'||/backorder|bogo|pair/i.test(q.note||''))continue;
   const v=vendors.find(x=>x.id===q.vendor);
-  if(!v||v.status!=='live'||v.buyer_discount_pct==null)continue;
+  if(!v||v.status!=='live'||v.buyer_discount_pct==null||priceBreakdown(q,v).check.blocked)continue;
   const name=products.find(p=>p.key===q.product).name;
   const k=name+' · '+q.size;
   if(!groups.has(k))groups.set(k,[]);

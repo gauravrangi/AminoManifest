@@ -18,6 +18,51 @@ const researchNotes=JSON.parse($('aa-notes')?.textContent || '{}');
 
 const vendorById=new Map(vendors.map(v=>[v.id,v]));
 const stores=vendors.map(v=>v.name);
+// Documentation is keyed independently of pricing, rank and affiliate code.
+function documentation(){
+ const reports=new Map(), directories=new Map();
+ function allowed(id,url,report=false){
+  if(typeof url!=='string')return false;
+  try{
+   const host=new URL(vendorById.get(id).store_url).hostname.replace(/^www\./,'');
+   const u=new URL(url);
+   if(report && id===1 && /^https:\/\/mistraldiagnostics\.com\/coa\/\d+$/.test(url))return true;
+   return u.protocol==='https:' && !u.username && !u.password && !u.port && !u.search && !u.hash &&
+    u.href===url && u.pathname!=='/' && (u.hostname===host || u.hostname==='www.'+host);
+  }catch{return false}
+ }
+ let data;
+ try{ data=JSON.parse($('aa-coas')?.textContent || '{}') }catch{ data={} }
+ for(const [id,url] of Object.entries(data?.directories||{})){
+  if(allowed(+id,url))directories.set(+id,url);
+ }
+ for(const row of Array.isArray(data?.reports)?data.reports:[]){
+  if(row && allowed(row.vendor,row.url,true))reports.set(documentKey(row),row);
+ }
+ return {reports,directories};
+}
+function documentKey(o){return [o.vendor,o.product,o.size].join('|')}
+const coa=documentation();
+const reportFor=o=>coa.reports.get(documentKey(o));
+const documentText=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+function reportLink(p,o,report,label='View COA'){
+ const url=report?.url || coa.directories.get(o.vendor);
+ if(!url)return '';
+ // A direct laboratory record is a citation. Vendor-hosted reports use the same
+ // allowlisted redirect as the other store links in the dossier.
+ const lab=url.startsWith('https://mistraldiagnostics.com/coa/');
+ const href=lab?documentText(url):trackedVendor(url,o.slug,p,'dossier');
+ const name=label+' for '+o.store+(report?' · '+p.name+' '+pack(p)+(report.lot?' · lot '+report.lot:''):'');
+ return '<a class="coaLink" href="'+href+'" target="_blank" rel="noopener noreferrer nofollow" aria-label="'+documentText(name)+'">'+label+' <span aria-hidden="true">↗</span></a>';
+}
+function coaShortcut(p){
+ const n=offersBySize.filter(o=>o.product===p.key && o.size===pack(p) && reportFor(o)).length;
+ const title='Certificates of analysis for '+p.name+' '+pack(p)+' · '+n+' linked '+(n===1?'report':'reports');
+ const label=n?(n===1?'1 COA':'All '+n+' COAs'):'COA lookup';
+ return '<button type="button" class="coaButton" title="All vendors for this size, including sold-out offers" aria-controls="offers" aria-haspopup="dialog" data-coa="'+p.i+'" aria-label="'+documentText(title)+'">'+label+'</button>';
+}
+
+
 
 const details=['Copper tripeptide-1','Thymosin β4 (17–23) · Ac-LKKTETQ','Modified GRF (1–29)','Growth hormone secretagogue','GHRH (1–29)','Mitochondrial-derived peptide','Bremelanotide','Tuftsin analogue','ACTH (4–7) analogue','Acetyl octapeptide-3','Lys–Pro–Val','Glutamyl–cysteinyl–glycine','GLP-1 analogue','GIP / GLP-1 receptor agonist','GIP / GLP-1 / glucagon receptor agonist','GHK-Cu + BPC-157 + TB-500 + KPV','GHK-Cu + BPC-157 + TB-500','BPC-157 + TB-500 blend','CJC-1295 + ipamorelin blend'];
 
@@ -44,6 +89,7 @@ function prices(p){
   .sort((a,b)=>(a.est??Infinity)-(b.est??Infinity)||Number(a.out)-Number(b.out)||(a.list??Infinity)-(b.list??Infinity)||a.vendor-b.vendor);
 }
 function terms(o){
+ if(o.check?.blocked)return o.check.label;
  if(o.discount==null)return 'Discount unconfirmed';
  if(o.automatic)return 'Automatic 10% off first orders over $200'+(o.applies?' · Applied':' · List price shown');
  if(o.tiered)return '30% off single vials on the first order, 10% on repeats'+(o.useFirst?' · First order selected':' · Repeat order selected');
@@ -54,6 +100,7 @@ function offerFlag(o){
 }
 function shortTerms(o){
  if(o.out)return 'Sold out';
+ if(o.check?.blocked)return o.check.label;
  if(o.discount==null)return 'Rate unknown';
  if(o.automatic)return o.applies?'10% auto':'1st >$200';
  if(o.tiered)return o.useFirst?'30% first':'10% repeat';
@@ -78,14 +125,15 @@ function trackedVendor(url,slug,p,via='partner'){
 }
 // Keep size-specific product URLs separate from the store's general affiliate link.
 function destination(p,o,page){
- const order=page==='manifest'||page==='partner';
- if(order && (o.product!==p.key || o.size!==pack(p) || !selectable(o)))return '';
- const url=order?(o.order_url||o.storeUrl):o.storeUrl;
+ if(o.product!==p.key || o.size!==pack(p) || !selectable(o))return '';
+ const url=o.order_url||o.storeUrl;
  if(!url || !url.startsWith('https://'))return '';
  return trackedVendor(url,o.slug,p,page);
 }
 function vendorLink(p,o,page,body){
- return `<a href="${destination(p,o,page)}" target="_blank" rel="noopener noreferrer sponsored" class="vendor-link" aria-label="Visit ${o.store} for ${p.name}, ${pack(p)}">${body}</a>`;
+ if(!selectable(o))return '<span>'+body+'</span>';
+ const action=o.direct?(o.check.blocked?'Open product':'Copy code &amp; open product'):'Visit store';
+ return `<a title="${action}" ${o.direct&&!o.check.blocked?'data-handoff="'+o.code+'"':''} href="${destination(p,o,page)}" target="_blank" rel="noopener noreferrer sponsored" class="vendor-link" aria-label="${action} · ${o.store} for ${p.name}, ${pack(p)}">${body}</a>`;
 }
 const star=p=>`<button class="pin" data-star="${p.i}" aria-pressed="${saved.has(p.key)}" aria-label="${saved.has(p.key)?'Unsave':'Save'} ${p.name}">${icon('mark')}</button>`,link=p=>`<button class="link" aria-controls="offers" aria-haspopup="dialog" data-open="${p.i}" aria-label="Specimen dossier and offers for ${p.name}">Dossier ${icon('right')}</button>`;
 function estimate(p,o){
@@ -102,12 +150,12 @@ function estimate(p,o){
 const selectable=o=>o.state==='listed'&&o.list!=null&&!!(o.order_url||o.storeUrl);
 const unitPrice=o=>o.est??o.list;
 const picks=new Map();
-function pickedOffer(p,offers=prices(p)){
+function pickedOffer(p,offers=viewOffers(p)){
  const id=picks.get(sku(p))??existing(p)?.vendor;
  return offers.find(o=>o.vendor===id&&selectable(o))||offers.find(selectable);
 }
 function priceTable(p){
- const all=prices(p), offers=all.filter(selectable), picked=pickedOffer(p,offers);
+ const all=viewOffers(p), offers=all.filter(selectable), picked=pickedOffer(p,offers);
  const items=all.filter(o=>!o.out).slice(0,3);
  if(picked&&!items.includes(picked))items[2]=picked;
  const menu=offers.length>3?`<span class="vendorMenu">All ${offers.length}${icon('down')}
@@ -115,7 +163,7 @@ function priceTable(p){
  ${offers.map(o=>`<option value="${o.vendor}" ${o===picked?'selected':''}>${o.store} — ${money(unitPrice(o))}${shortTerms(o)?' · '+shortTerms(o):o.est==null?' list':' after code'}${offerFlag(o)?' · '+offerFlag(o):''}</option>`).join('')}</select></span>`:'';
  const rows=items.map(o=>{
   const enabled=selectable(o);
-  const name=enabled?`<div class="offerPick"><label><input type="radio" name="pick-${sku(p)}" data-pick="${p.i}" value="${o.vendor}" ${o===picked?'checked':''} aria-label="${o.store} for ${p.name} ${pack(p)}, ${money(unitPrice(o))} ${quoteLabel(o)}"><span>${o.store}</span></label>${vendorLink(p,o,'cards',outIcon)}</div>`:vendorLink(p,o,'cards',o.store);
+  const name=enabled?`<div class="offerPick"><label><input type="radio" name="pick-${sku(p)}" data-pick="${p.i}" value="${o.vendor}" ${o===picked?'checked':''} aria-label="${o.store} for ${p.name} ${pack(p)}, ${money(unitPrice(o))} ${quoteLabel(o)}"><span>${o.store}<small class="lineDoc">${docLabel(o)}</small></span></label>${vendorLink(p,o,'cards',outIcon)}</div>`:vendorLink(p,o,'cards',o.store);
   return `<tr class="${o===picked?'best':''}" ${enabled?`data-choice="${o.vendor}"`:''}>
  <td>${name}</td>
  <td>${money(o.list)}</td>
@@ -135,10 +183,11 @@ $('cards').addEventListener('change',e=>{
  const field=e.target, i=field.dataset.pick??field.dataset.allVendors;
  if(i==null)return;
  const p=products[i], card=field.closest('article');
- const o=prices(p).find(o=>selectable(o)&&o.vendor===Number(field.value));
+ const o=viewOffers(p).find(o=>selectable(o)&&o.vendor===Number(field.value));
  if(!o)return;
  picks.set(sku(p),o.vendor);
  card.querySelector('.winner').outerHTML=winningPrice(p);
+ card.querySelector('.offerSummary').outerHTML=offerSummary(p);
  if(field.dataset.allVendors!=null){
   card.querySelector('.prices').outerHTML=priceTable(p);
   card.querySelector('[data-all-vendors]').focus({preventScroll:true});
@@ -157,7 +206,7 @@ function packages(p,compact=false){
   if(compact)return `<span class="singleSize">${pack(p)}</span>`;
   return `<span class="sizes"><span class="size">${pack(p)}</span></span>`;
  }
- return `<div class="sizes${p.available.length>=4?' wideSizes':''}" role="group" aria-label="${p.name} package">${p.available.map(({size:v,j})=>`<button class="size" data-pack="${p.i}" data-j="${j}" aria-pressed="${p.j===j}">${v}</button>`).join('')}</div>`
+ return `<div class="sizes${p.available.length>=4?' wideSizes':''}" role="group" aria-label="${p.name} package">${p.available.map(({size:v,j})=>`<button class="size" ${(lotOnly||stockOnly||searchState.ids)&&!viewOffers({...p,j}).length?'disabled title="No match with these filters"':''} data-pack="${p.i}"  data-j="${j}" aria-pressed="${p.j===j}">${v}</button>`).join('')}</div>`
 }
 const mw=['403.9','889.0','3367.9','711.9','3357.9','2174.6','1025.2','751.9','813.9','1075.2','342.4','307.3','4113.6','4813.5','4731.3'];
 const signals=['#00F0B5','#FF5733','#1E40FF'];
@@ -165,17 +214,18 @@ const colors=products.map((_,i)=>signals[i%signals.length]);
 const inkFor=i=>'url(#ink-'+colors[i].slice(1)+')';
 function winningPrice(p){
  const o=pickedOffer(p), listOnly=o&&o.est==null;
- const price=listOnly?`<span class="amount">${money(o.list)}</span><span class="unit">List price</span>`:estimate(p,o);
- return `<div class="winner"><strong><span class="sr">${o?o.store+' ':''}</span>${price}</strong>${packages(p)}</div>`
+ const price=listOnly?estimate(p,{...o,est:o.list}):estimate(p,o);
+ const label=o?(listOnly?'List price':o.rate?(o.automatic?'Automatic':'After code'):'List price'):'Unavailable';
+ return `<div class="winner"><strong><small class="estimateLabel">${label}</small><span class="sr">${o?o.store+' ':''}</span>${price}</strong>${packages(p)}</div>`
 }
-function card(p){return `<article style="--signal:${colors[p.i]};--specimen-ink:${inkFor(p.i)}" id="slot-${p.num}" data-file="${p.filename}"><div class="frame">${artwork(p)}</div><div class="spec"><b>SPEC // ${p.num}</b><span title="${p.i===1?'Ac-LKKTETQ · Thymosin β4 residues 17–23 · average mass, not full-length Tβ4':p.kind==='Blend'?'Multiple components':'Approximate reference molecular weight'}">${p.kind==='Blend'?'MW · MIXTURE':'MW '+(mw[p.i]?mw[p.i]+' Da':'—')}</span><i aria-hidden="true"></i></div><div class="cardHeading"><div class="product"><div><h2>${p.i===2?"CJC-1295":p.name}</h2><p class="detail">${details[p.i]}${p.i===0&&p.j<2?" · 1% serum":""}</p></div>${star(p)}</div></div><div class="cardQuote">${winningPrice(p)}</div><div class="content">${priceTable(p)}<div class="foot">${actionButton(p)}${link(p)}</div></div></article>`}
+function card(p){return `<article style="--signal:${colors[p.i]};--specimen-ink:${inkFor(p.i)}" id="slot-${p.num}" data-file="${p.filename}"><div class="spec"><b>SPEC // ${p.num}</b>${coaShortcut(p)}<span title="${p.i===1?'Ac-LKKTETQ · Thymosin β4 residues 17–23 · average mass, not full-length Tβ4':p.kind==='Blend'?'Multiple components':'Approximate reference molecular weight'}">${p.kind==='Blend'?'MW · MIXTURE':'MW '+(mw[p.i]?mw[p.i]+' Da':'—')}</span><i aria-hidden="true"></i></div><div class="cardHeading"><div class="product"><div><h2>${p.i===2?"CJC-1295":p.name}</h2><p class="detail">${details[p.i]}${p.i===0&&p.j<2?" · 1% serum":""}</p></div>${star(p)}</div></div><div class="cardQuote">${winningPrice(p)}${offerSummary(p)}</div><div class="frame">${artwork(p)}</div><div class="content">${priceTable(p)}${evidenceDifference(p,viewOffers(p))}<div class="foot">${actionButton(p)}${link(p)}</div></div></article>`}
 
 function line(p){
- const list=prices(p);
+ const list=viewOffers(p);
  return `<tr><td>${star(p)}${p.name}</td><td>${packages(p,true)}</td>${stores.map(s=>{
   const o=list.find(x=>x.store===s);
   let contents='—';
-  if(o)contents=o.out?'Sold out':vendorLink(p,o,'compare',`<span class="unit">${o.list==null?'Sign in':money(o.list)+' list'}</span><span class="amount">${money(o.est)}</span>${priceNote(o)}`)+stamp(o);
+  if(o)contents=o.out?'Sold out':vendorLink(p,o,'compare',`<span class="unit">${o.list==null?'Sign in':money(o.list)+' list'}</span><span class="amount">${money(o.est)}</span>${priceNote(o)}<small class="lineDoc">${docLabel(o)}</small>`)+stamp(o);
   return `<td data-vendor="${s}" class="${o&&o===list[0]&&o.est!=null?'best':''}">${contents}</td>`;
  }).join('')}<td>${link(p)}${actionButton(p)}</td></tr>`;
 }
@@ -184,15 +234,15 @@ function draw(){
 $('clearSearch').hidden=!$('q').value;
 document.querySelectorAll('[data-type]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.type===$('scope').value));
 document.querySelectorAll('[data-order]').forEach(b=>{let active=b.dataset.order===$('sort').value;b.setAttribute('aria-pressed',active);if(active)$('sortlabel').textContent=b.dataset.order?b.textContent:'Sort by'});
-let term=norm($('q').value),scope=$('scope').value,rows=products.filter(p=>(!only||saved.has(p.key))&&(!scope||(p.kind==='Blend')===(scope==='b'))&&(!term||norm(p.name+' '+details[p.i]).includes(term)||term===p.num||term===String(+p.num)));if($('sort').value==='az')rows.sort((a,b)=>a.name.localeCompare(b.name));if($('sort').value==='low')rows.sort((a,b)=>(prices(a)[0]?.est??Infinity)-(prices(b)[0]?.est??Infinity));
-for(let [id,v] of Object.entries({all:!only,saved:only,grid:!table,compare:table,first:first&&returning.size?'mixed':first}))$(id).setAttribute('aria-pressed',v);$('saved').innerHTML=`${icon('mark')}<span class="aa-saved-label">Saved</span><span>(${saved.size})</span>`;$('saved').setAttribute('aria-label','Saved ('+saved.size+')');$('status').innerHTML=`<b>${String(rows.length).padStart(2,'0')} ${only?'saved ':''}product${rows.length===1?'':'s'}</b>`;
-const filterTotal=Number(!!scope)+Number(first);
+const {rows,firstPart,label}=currentResults();
+for(let [id,v] of Object.entries({all:!only,saved:only,grid:!table&&!compactView,compact:compactView,compare:table,first:first&&returning.size?'mixed':first}))$(id).setAttribute('aria-pressed',v);$('saved').innerHTML=`${icon('mark')}<span class="aa-saved-label">Saved</span><span>(${saved.size})</span>`;$('saved').setAttribute('aria-label','Saved ('+saved.size+')');$('status').innerHTML=`<b>${String(rows.length).padStart(2,'0')} ${only?'saved ':''}product${rows.length===1?'':'s'}</b>`;
+const filterTotal=Number(!!$('scope').value)+Number(first)+Number(stockOnly)+Number(lotOnly);
 $('filterToggle').setAttribute('data-active',String(filterTotal>0));
 $('filterCount').textContent=filterTotal?String(filterTotal):'';
 $('sorting').querySelector('summary').setAttribute('aria-label','Sort products by '+($('sort').value?$('sortlabel').textContent:'featured order'));
 
 $('cards').hidden=table&&!!rows.length;$('matrix').hidden=!$('cards').hidden;
-$('cards').innerHTML=!rows.length?`<div class="empty">${only&&!saved.size?'Use the bookmark on a product to save it here.':'No matches. Try another name or reset the filters.'} <button data-clear>Reset</button></div>`:table?'':rows.map(card).join('');
+$('cards').innerHTML=!rows.length?`<div class="empty">${only&&!saved.size?'Use the bookmark on a product to save it here.':'No matches. Try another name or reset the filters.'} <button data-clear>Reset</button></div>`:table?'':rows.map(p=>(p===firstPart?'<div class="groupTitle">'+label+'</div>':'')+card(p)).join('');
 $('matrix').innerHTML=table&&rows.length?`<p>Lowest estimate highlighted. A dash means no matching price or confirmed discount. Excludes shipping and tax.</p><table class="prices" aria-label="Estimated prices by vendor"><thead><tr><th>Product</th><th>Package</th>${stores.map(s=>`<th>${s}</th>`).join('')}<th>Details</th></tr></thead><tbody>${rows.map(line).join('')}</tbody></table>`:'';syncManifest()}
 
 
@@ -207,15 +257,16 @@ function followCard(e){if(e.type==='pointerover'&&e.pointerType!=='mouse')return
 $('cards').addEventListener('pointerover',followCard);$('cards').addEventListener('focusin',followCard);
 
 function stamp(o){
+ if(o.check?.blocked)return '<span class="blockedCode">'+o.check.label+'</span>';
  const id='tip-'+(++stampID);
- return `<span class="stamp"><button type="button" class="code" data-copy="${o.code}" aria-label="Copy ${o.code} for ${o.store}" aria-describedby="${id}">${o.code}</button><span class="tip" id="${id}" role="tooltip">${terms(o)} · Copy code</span></span>`;
+ return `<span class="stamp"><button type="button" class="code" data-copy="${o.code}" aria-label="Copy ${o.code} for ${o.store}" aria-describedby="${id}">${o.code}</button><span class="tip" id="${id}" role="tooltip">${terms(o)} · ${o.check?.text||''} · Copy code</span></span>`;
 }
 
 const tray=$('offers');let active;
 tray.addEventListener('close',()=>{if(tray.open)return;$('drawerFeedback').replaceChildren();$('drawerFeedback').className='sr';$('offerdata').replaceChildren()});tray.addEventListener('click',e=>{if(e.target===tray&&e.clientX<tray.getBoundingClientRect().left)tray.close()});
 
 function storePage(p,o){
- return `<a class="outpost" rel="noopener noreferrer sponsored" target="_blank" href="${destination(p,o,'dossier')}" aria-label="Visit ${o.store}">Visit store ${icon('right')}</a>`;
+ return productAction(p,o,'dossier','outpost');
 }
 function priceDate(o){
  return o?.reviewed ? new Date(o.reviewed+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}):'Dec 20, 2026';
@@ -229,7 +280,9 @@ function entry(p,o,k){
  <div><span class="micro">${o.automatic?'Referral code':'Code'}</span>${stamp(o)}
  <span class="terms">${terms(o)}</span></div>
  <div><span class="micro">After code</span>${o.est==null?'—':estimate(p,o)}</div></div>
- <div class="offer-end"><span class="log">${o.note&&o.note!=='Backorder'?o.note+' · ':''}${priceDate(o)}</span>${storePage(p,o)}</div></section>`;
+ <div class="offer-end"><span class="log">${o.note&&o.note!=='Backorder'?o.note+' · ':''}Price ${priceDate(o)} · ${docLabel(o)}</span>${reportFor(o)?reportLink(p,o,reportFor(o)):''}${storePage(p,o)}</div>
+ <div class="stockDate">${status} · ${priceDate({reviewed:o.stock_checked||o.reviewed})}</div>
+ ${reviewRow(o)}</section>`;
 }
 
 // One saved vendor per product and package. Unsubmitted card choices stay separate.
@@ -282,8 +335,8 @@ function syncManifest(){
  $('openManifest').setAttribute('aria-label','Manifest Builder, '+count+' packages');
  $('dock').hidden=!count;
  if(count){
- const best=selectedPlan(computePlans());
- $('dockText').textContent=prettyQty(count)+' / '+(best?money(best.total)+' subtotal':'Price unavailable');
+ const best=selectedPlan(currentPlans());
+ $('dockText').textContent=prettyQty(count)+' / '+(best?money(best.delivered??best.net)+(best.unknown?' subtotal':' incl. shipping'):'Price unavailable');
  }
  document.querySelectorAll('[data-put]').forEach(b=>{
  const a=manifestAction(products[+b.dataset.put],!!b.closest('#offers'));
@@ -314,11 +367,17 @@ function include(p){
 function savedOffer(r,offers){
  return r.vendor==null?offers.find(selectable):offers.find(o=>o.vendor===r.vendor&&selectable(o));
 }
+let planCache=null;
+function currentPlans(){
+ const key=JSON.stringify([manifest,first,[...returning],stockPlans,lotPlans,[...manualFreight],new Date().toISOString().slice(0,10)]);
+ if(planCache?.key!==key)planCache={key,value:computePlans()};
+ return planCache.value;
+}
 function computePlans(rows=manifest){
  if(!rows.length)return {mine:null,best:null,single:null,singles:[]};
  const pool=rows.map(r=>{
   const p={...products[r.i],j:r.j}, offers=prices(p).filter(selectable);
-  return {p,qty:r.qty,pick:savedOffer(r,offers),offers:offers.filter(o=>o.est!=null)};
+  return {p,qty:r.qty,pick:savedOffer(r,offers),offers:offers.filter(o=>o.est!=null&&(!lotPlans||hasLot(o))&&(!stockPlans||o.note!=='Backorder'))};
  });
  function solve(choose){
   const choices=pool.map(choose),totals=new Map();
@@ -335,7 +394,7 @@ function computePlans(rows=manifest){
    if(!byStore.has(o.store))byStore.set(o.store,{name:o.store,lines:[],net:0});
    const v=byStore.get(o.store);v.lines.push(line);v.net+=line.amount;
   }
-  return {groups:[...byStore.values()],lines,net,gross,total:net};
+  return finishDelivery({groups:[...byStore.values()],lines,net,gross,total:net});
  }
  const singles=stores.map(name=>({name,plan:solve(row=>row.offers.find(o=>o.store===name)),missing:pool.filter(row=>!row.offers.some(o=>o.store===name)).map(row=>row.p.name+' '+pack(row.p))}));
  singles.sort((a,b)=>(a.plan?.total??Infinity)-(b.plan?.total??Infinity));
@@ -344,7 +403,7 @@ function computePlans(rows=manifest){
  // A group can qualify for Bench Grade even when no individual line does.
  // Compare qualifying allocations with the cheapest per-line allocation.
  const bench=vendors.find(v=>v.over_cents);
- if(best&&bench&&isNew(bench.name)){
+ if(best&&bench&&isNew(bench.name)&&!couponInfo(bench).blocked){
   const goal=bench.over_cents+1;
   let states=new Map([[0,{cost:0,items:[]}]]);
   for(const row of pool){
@@ -362,12 +421,13 @@ function computePlans(rows=manifest){
   if(qualifying&&qualifying.cost<best.total)best=solve((_,i)=>qualifying.items[i]);
  }
  if(single&&best&&single.total<=best.total)best=single;
- return {mine:solve(row=>row.pick),best,single,singles};
+ const mine=solve(row=>row.pick);
+ return {mine,best,single,singles,...shippingPlans(pool,solve,mine,best,singles)};
 }
 
 function comparisonOptions(plans){
  const options=[];
- for(const [key,label] of [['mine','My picks'],['best',plans.mine?.lines.some(l=>l.o.est==null)?'With code':'Lowest est.'],['single','One vendor']]){
+ for(const [key,label] of [['mine','My picks'],['shipped',plans.exhaustive?'Known shipping':'With shipping'],['best','Lowest items'],['single','One store'],['one','One shipped']]){
   const plan=plans[key];
   if(!plan||options.some(opt=>opt.plan.lines.every((l,i)=>l.o.vendor===plan.lines[i].o.vendor)))continue;
   options.push({key,label,plan});
@@ -403,27 +463,27 @@ function packageLine(line,many=false){
  const {p,qty,o}=line, ready=selectable(o), savedRow=existing(p);
  const orderUrl=ready?destination(p,o,'manifest'):'';
  const key=visitKey(line),seen=visitedItems.has(key);
- const label=o.direct?(many?p.name:o.store):o.store+' store';
+ const label=o.direct?(o.check?.blocked?'Open product':'Copy code &amp; open product'):'Visit store';
  const missing=!p.available.some(x=>x.j===p.j);
  return `<div class="mfRow" style="--signal:${colors[p.i]}">
  <div class="mfName">${images[p.num]?`<img src="${images[p.num]}" alt="">`:''}
- <div><strong>${p.name}</strong><span>${pack(p)} × ${qty}${o.note?' · '+o.note:''}</span></div></div>
+ <div><strong>${p.name}</strong><span>${pack(p)} × ${qty}${o.note?' · '+o.note:''}</span>${ready?'<span class="mfDoc">'+(reportFor(o)?reportLink(p,o,reportFor(o),docLabel(o)):docLabel(o))+'</span>':''}</div></div>
  <div class="mfPrice">${money(line.amount)}<small>${ready?money(unitPrice(o))+(o.est==null?' list':' each'):'Unavailable'}</small></div>
  <div class="mfControls">
  ${p.available.length>1||missing?`<select class="mfSelect" aria-label="Package for ${p.name} ${pack(p)}" data-resize="${sku(p)}">${missing?`<option selected disabled value="${p.j}">${pack(p)} · Unavailable</option>`:""}${p.available.map(({size:item,j})=>`<option value="${j}" ${j===p.j?'selected':''} ${savedRow&&!canResize(savedRow,j)?'disabled':''}>${item}</option>`).join('')}</select>`:`<span class="mfFixed">${pack(p)}</span>`}
  <div class="mfQty"><button data-minus="${sku(p)}" aria-label="Decrease ${p.name} ${pack(p)}" ${qty<=1?'disabled':''}>−</button><span>${qty}</span><button data-plus="${sku(p)}" aria-label="Increase ${p.name} ${pack(p)}" ${qty>=99?'disabled':''}>+</button></div>
  <button class="mfDel" data-remove="${sku(p)}" aria-label="Remove ${p.name} ${pack(p)}">Remove</button></div>
  ${orderUrl?`<span class="mfFeedback">${o.direct?'Confirm '+pack(p)+' on the product page.':'Find '+p.name+' '+pack(p)+' on the store site.'}</span><a class="mfGo" href="${orderUrl}" rel="noopener noreferrer sponsored" target="_blank"
- data-order-product="${key}" data-promo="${o.code}" data-visited="${seen}" aria-label="Copy ${o.code} and open ${p.name} ${pack(p)} at ${o.store} in a new tab">
- <span>Copy code &amp; open ${label}</span>${outIcon}</a>
+ data-order-product="${key}" data-promo="${o.direct&&!o.check?.blocked?o.code:''}" data-visited="${seen}" aria-label="${label} · ${p.name} ${pack(p)} at ${o.store} in a new tab">
+ <span>${label}</span>${outIcon}</a>
  <span class="mfFeedback" role="status">${seen?'Opened in a new tab':''}</span>`:''}
  </div>`
 }
 function storeGroup(v){
  const o=v.lines[0].o;
  return `<section class="mfStore" aria-label="Order from ${v.name}">
- <div class="mfVendorHead"><div><h3>${v.name}</h3><small>${o.automatic?terms(o):o.tiered?(o.useFirst?'30% off · First order · Single vials':'10% off · Repeat order'):o.discount==null?'List price · Discount unconfirmed':o.discount+'% off'}${v.lines.length>1?' · '+money(v.net)+' subtotal':''}</small></div>
- <button class="mfCoupon" data-clip="${o.code}" aria-label="Copy ${o.code} for ${v.name}"><span>${o.code}</span>${codeIcon}</button></div>
+ <div class="mfVendorHead"><div><h3>${v.name}</h3><small>${o.check.blocked?o.check.label:o.automatic?terms(o):o.tiered?(o.useFirst?'30% off · First order · Single vials':'10% off · Repeat order'):o.discount==null?'List price · Discount unconfirmed':o.discount+'% off'}${v.lines.length>1?' · '+money(v.net)+' subtotal':''}</small></div>
+ ${o.check.blocked?`<span class="blockedCode">${o.check.label}</span>`:`<button class="mfCoupon" data-clip="${o.code}" aria-label="Copy ${o.code} for ${v.name}"><span>${o.code}</span>${codeIcon}</button>`}</div>${shippingLine(v)}
  ${v.lines.map(l=>packageLine(l,v.lines.length>1)).join('')}</section>`;
 }
 function manifestActions(){
@@ -431,7 +491,7 @@ function manifestActions(){
 }
 function renderManifest(){
  const box=$('mfBody');
- const plans=computePlans();
+ const plans=currentPlans();
  if(!manifest.length){
  box.innerHTML=`<div class="mfEmpty"><span class="micro">00 packages</span><h3>Your manifest is empty</h3><p>Choose a size and a vendor, then tap <b>＋ Manifest</b> on a card. Your items will appear here, grouped by store.</p><button class="mfCTA" data-browse>Browse catalog ${icon('right')}</button></div>`;
  return;
@@ -447,16 +507,18 @@ function renderManifest(){
  if(!options.some(opt=>opt.key===planMode))planMode='mine';
  const plan=selectedPlan(usable),groups=plan?.groups||[];
  const multiple=groups.length>1;
- const subtotal=plan?`<div class="mfHero"><strong>${money(plan.net)}</strong><span>${unavailable.length?'Priced items only':'Estimated subtotal'}<br>USD</span></div>
- <div class="mfSum"><span>List price <b>${money(plan.gross)}</b></span><span>Discounts <b>${plan.gross>plan.net?'−'+money(plan.gross-plan.net):plan.lines.every(l=>l.o.discount==null)?'—':money(0)}</b></span><span>Shipping &amp; tax <b>At checkout</b></span></div>`:'<div class="mfHero"><strong>No current price</strong></div>';
+ const subtotal=plan?`<div class="mfHero"><strong>${money(plan.delivered??plan.net)}</strong><span>${unavailable.length?'Priced items only':plan.unknown?'Items only':'With shipping'}<br>USD · Before tax</span></div>
+ <div class="mfSum"><span>List price <b>${money(plan.gross)}</b></span><span>Discounts <b>${plan.gross>plan.net?'−'+money(plan.gross-plan.net):plan.lines.every(l=>l.o.discount==null)?'—':money(0)}</b></span><span>Shipping <b>${plan.unknown?(plan.known?money(plan.known)+' + ?':'Unknown'):money(plan.known)}</b></span></div>
+ <p class="shipCaption">${money(plan.net)} in items${plan.unknown?' · '+plan.unknown+' shipping '+(plan.unknown===1?'rate':'rates')+' missing':' · Standard shipping included'} · ${plan.lines.filter(l=>hasLot(l.o)).length}/${plan.lines.length} with a lot report</p>`:'<div class="mfHero"><strong>No current price</strong></div>';
  box.innerHTML=`<div class="mfTotal"><div class="micro">${prettyQty(unitCount())}${plan?' &nbsp; // &nbsp; '+groups.length+' store'+(multiple?'s':''):''}</div>${subtotal}</div>
  ${options.length>1?`<div class="planModes" role="group" aria-label="Compare vendor totals">
- ${options.map(({key,label,plan:alt})=>`<button data-mode="${key}" aria-pressed="${planMode===key}">${label}<b>${money(alt.total)}</b></button>`).join('')}</div>`:''}
+ ${options.map(({key,label,plan:alt})=>`<button data-mode="${key}" aria-pressed="${planMode===key}">${label}<b>${money(alt.delivered??alt.net)}</b><small>${alt.unknown?'Items only':'Incl. shipping'}</small></button>`).join('')}</div>`:''}
+ ${plan&&!unavailable.length?freightPanel(plans,plan):''}
  ${unavailable.length?`<div class="mfStrip">Unavailable</div><p class="mfWhy">Change the size or remove these items. They’re excluded from the subtotal.</p>${unavailable.map(l=>packageLine(l)).join('')}`:''}
- ${plan?`<div class="mfGuide">${multiple?'<b>Check out separately at each store.</b> ':''}${planMode!=='mine'?'<b>Comparison only. Your picks are saved.</b> ':''}${plan.lines.some(l=>!l.o.direct)?'For store links, search by product name. ':plan.lines.length>1?'Open each item in a new tab. ':''}Choose the indicated size and quantity. ${plan.lines.every(l=>l.o.automatic)?'Your eligible discount is automatic.':'Paste your code at checkout unless the discount is automatic.'}</div>${groups.map(storeGroup).join('')}`:''}
+ ${plan?`<div class="mfGuide">${multiple?'<b>Check out separately at each store.</b> ':''}${planMode!=='mine'?'<b>Comparison only. Your picks are saved.</b> ':''}${plan.lines.some(l=>!l.o.direct)?'For store links, search by product name. ':plan.lines.length>1?'Open each item in a new tab. ':''}Choose the indicated size and quantity. ${plan.lines.some(l=>l.o.check.blocked)?'Expired or rejected codes are excluded.':plan.lines.every(l=>l.o.automatic)?'Your eligible discount is automatic.':'Paste your code at checkout unless the discount is automatic.'}</div>${groups.map(storeGroup).join('')}`:''}
  ${manifestActions()}
  ${plan&&!unavailable.length?`<details class="mfAlt"><summary>Compare single-store estimates ${icon('down')}</summary>
- ${plans.singles.map(({name,plan:alt,missing})=>`<div class="mfShip"><div><b>${name}</b>${!alt?`<small>No confirmed estimate for ${missing.join(', ')}</small>`:''}</div><b>${alt?money(alt.net):'—'}</b></div>`).join('')}</details>`:''}
+ ${plans.singles.map(({name,plan:alt,missing})=>`<div class="mfShip"><div><b>${name}</b>${!alt?`<small>No confirmed estimate for ${missing.join(', ')}</small>`:''}</div><b>${alt?money(alt.delivered??alt.net):'—'}${alt?'<small>'+(alt.unknown?'Items only':'Incl. shipping')+'</small>':''}</b></div>`).join('')}</details>`:''}
  ${plan&&manifest.some(r=>prices({...products[r.i],j:r.j}).some(o=>o.firstOnly&&selectable(o)))?anyCode()+customerSettings():''}
  <p class="mfNote">Prices are estimates. Each store confirms discounts, availability, shipping and taxes. We may earn a commission.${storageOK?'':' Changes last for this session.'}</p>`;
 }
@@ -523,20 +585,23 @@ function openBuilder(){
 }
 function mfRefresh(target){
  renderManifest();syncManifest();
- const result=selectedPlan(computePlans());
- $('mfLive').textContent=result?prettyQty(unitCount())+' · '+money(result.total)+' before shipping':manifest.length?'Missing price':'Manifest cleared';
+ const result=selectedPlan(currentPlans());
+ $('mfLive').textContent=result?prettyQty(unitCount())+' · '+money(result.delivered??result.net)+(result.unknown?' before shipping':' with shipping'):manifest.length?'Missing price':'Manifest cleared';
  (manifestDialog.querySelector(target+':not(:disabled)')||manifestDialog.querySelector('[data-browse]'))?.focus({preventScroll:true})
 }
 $('mfBody').addEventListener('click',e=>{
  const item=e.target.closest('a[data-order-product]');
- if(item){openItem(e,item);return}
+ if(item){if(item.dataset.promo)openItem(e,item);return}
  const copy=e.target.closest('button[data-clip]');
  if(copy){copyForStore(copy,false);return}
  const b=e.target.closest('button');if(!b)return;
  const d=b.dataset;let target='[data-browse]';
  if(d.browse!=null){manifestDialog.close();only=false;$('q').value='';$('scope').value='';draw();$('q').focus({preventScroll:true});$('catalogSearch').scrollIntoView({block:'center'});return}
  pendingClear=false;
- if(d.mode){planMode=d.mode;target='[data-mode="'+d.mode+'"]'}
+ if(d.planlot!=null){lotPlans=!lotPlans;planMode='mine';target='[data-planlot]'}
+ else if(d.planstock!=null){stockPlans=!stockPlans;planMode='mine';target='[data-planstock]'}
+ else if(d.unquote){manualFreight.delete(d.unquote);target='[data-mode="mine"]'}
+ else if(d.mode){planMode=d.mode;target='[data-mode="'+d.mode+'"]'}
  else if(d.eligibility!=null){toggleFirst();draw();target='[data-eligibility]'}
  else if(d.newstore!=null){
  const store=stores[+d.newstore];if(!store)return;
@@ -545,7 +610,7 @@ $('mfBody').addEventListener('click',e=>{
  draw();target=first?'[data-newstore="'+d.newstore+'"]':'[data-eligibility]'
  }
  else if(d.clearManifest!=null){pendingClear=true;target='[data-confirm]'}
- else if(d.confirm!=null){manifest=[];picks.clear();visitedItems.clear();changed();draw()}
+ else if(d.confirm!=null){manifest=[];picks.clear();visitedItems.clear();manualFreight.clear();changed();draw()}
  else if(d.cancel!=null){target='[data-clear-manifest]'}
  else{
  const id=d.plus||d.minus||d.remove;
@@ -555,6 +620,13 @@ $('mfBody').addEventListener('click',e=>{
  changed()
  }
  mfRefresh(target)
+});
+$('mfBody').addEventListener('submit',e=>{
+ const form=e.target.closest('.feeForm');if(!form)return;
+ e.preventDefault();const input=form.querySelector('input');
+ if(!form.reportValidity()||!Number.isFinite(Number(input.value)))return;
+ manualFreight.set(form.dataset.key,Math.round(Number(input.value)*100));
+ mfRefresh('[data-mode="mine"]');manifestDialog.scrollTop=0;
 });
 $('mfBody').addEventListener('change',e=>{
  const id=e.target.dataset.resize;if(!id)return;
@@ -603,29 +675,62 @@ function evidenceSource(offer){
  }
  return 'Not supplied';
 }
-function evidencePage(p){
- return `<section class="dSheet">
- <h3>Batch documentation</h3><p>There are no lot numbers or certificates of analysis (COAs) attached to this package. Product artwork does not establish batch identity.</p>
- <div class="dEvidence"><b>0 / ${prices(p).length}</b><span>Vendors with a matching lot report</span></div>
- ${prices(p).map(o=>`<details class="dLot"><summary>${o.store}<span>No report</span>${icon('down')}</summary>
- <dl>${infoPair('Package',fullPack(p))}${infoPair('Lot number','Not supplied')}${infoPair('COA / lab','Not supplied')}${infoPair('Price source',evidenceSource(o))}${infoPair('Price snapshot',priceDate(o))}</dl>
- ${storePage(p,o)}</details>`).join('')}
- <p>A matching report would need to identify the same product and lot. No report means the batch is unverified.</p></section>`
+function evidencePage(p,focusVendor){
+ const list=prices(p);
+ const preferred=focusVendor??pickedOffer(p,list)?.vendor;
+ // Only the exact vendor + compound + package match contributes to the count.
+ const direct=list.filter(reportFor);
+ const other=list.filter(o=>!reportFor(o));
+ const rank=o=>(o.vendor===preferred?0:2)+(coa.directories.has(o.vendor)?0:1);
+ const rows=[...direct.sort((a,b)=>rank(a)-rank(b)),...other.sort((a,b)=>rank(a)-rank(b))];
+ const count=direct.length;
+ const caption=count ? count+(count===1?' linked report':' linked reports') : 'No linked COA';
+ const intro=count?'All vendors for this size, including unavailable listings. Compare the lot on your vial with the report. The vendor may ship a different lot.':'No report linked for this size. Check the vendor’s library for your lot.';
+ return `<section class="dSheet coaSheet" aria-label="Batch documentation">
+ <h3>Certificates of analysis</h3>
+ <div class="coaSummary"><b>${caption}</b><span>${p.name} · <span class="coaSize">${pack(p)}</span></span></div>
+ <p>${intro} AminoAuditor has not independently verified these results.</p>
+ ${rows.map(o=>{
+   const report=reportFor(o), library=coa.directories.get(o.vendor);
+   const lot=report?.lot?'Lot '+documentText(report.lot):'No lot ID on file';
+   const detail=(report?lot+' · '+documentText(report.lab):library?'Vendor library only':'No public link on file')+(o.out?' · Sold out':o.note==='Backorder'?' · Backorder':' · Listed');
+   const extra=report?infoPair('Lab',documentText(report.lab))+infoPair('Report lot',report.lot?documentText(report.lot):'Not listed')+
+    infoPair(documentText(report.when),documentText(report.date))+(report.as?infoPair('Report label',documentText(report.as)):''):'';
+   return `<div class="coaRow" data-coa-vendor="${o.vendor}">
+    <div class="coaHead"><div><strong>${documentText(o.store)}</strong><small>${detail}</small></div>
+     ${report?reportLink(p,o,report):library?reportLink(p,o,null,'COA library'):''}</div>
+    <details class="dLot"><summary>Batch documentation${icon('down')}</summary>
+    <dl>${infoPair('Package',fullPack(p))}${extra}${infoPair('Price source',evidenceSource(o))}${infoPair('Price snapshot',priceDate(o))}</dl>
+    <div class="coaMore">${report&&library?reportLink(p,o,null,'Other lots'):''}${storePage(p,o)}</div>
+    </details></div>`;
+ }).join('')}
+ </section>`;
+}
+function openCertificates(p,vendor){
+ dossier(p,'evidence',vendor);
+ const row=vendor && tray.querySelector('[data-coa-vendor="'+vendor+'"]');
+ if(row)row.querySelector('details').open=true;
+ const target=tray.querySelector('.dNav');
+ (row?.querySelector('.coaLink') || tray.querySelector('[data-page=evidence]')).focus({preventScroll:true});
+ // Short lists can fit below the existing product header. Avoid opening mid-sentence.
+ if(tray.scrollHeight-target.offsetTop < tray.clientHeight-54)tray.scrollTop=0;
+ else target.scrollIntoView({block:'start'});
 }
 
+
 function historyPage(p){
- const best=prices(p).find(o=>o.est!=null);
+ const best=viewOffers(p).find(o=>o.est!=null);
  return `<section class="dSheet"><h3>Price history</h3>
  <p>Only one catalog snapshot is available for ${pack(p)}.</p>
  <dl>${infoPair(priceDate(best),best?money(best.est)+' · '+best.store:'No estimate')}</dl></section>`;
 }
 
-function dossier(p,page='offers'){
+function dossier(p,page='offers',focusVendor){
  active=p;dPage=page;
  tray.style.setProperty('--signal',colors[p.i]);tray.style.setProperty('--specimen-ink',inkFor(p.i));
- const list=prices(p),best=pickedOffer(p,list);
+ const list=viewOffers(p),best=pickedOffer(p,list);
  const tabs=[['offers','Offers'],['identity','Identity'],['history','History'],['evidence','Evidence']];
- const panel=page==='identity'?identityPage(p):page==='history'?historyPage(p):page==='evidence'?evidencePage(p):
+ const panel=page==='identity'?identityPage(p):page==='history'?historyPage(p):page==='evidence'?evidencePage(p,focusVendor):
  (list.length?list.map((o,k)=>entry(p,o,k)).join(''):'<p class="note">No matching offers for this size.</p>')+'<p class="note">A dash means no confirmed discount or no public price. Estimates use one code, exclude shipping and tax, and do not count free units. Check eligibility at checkout. We may earn a commission.</p>';
  $('offerdata').innerHTML=`<div class="record"><div class="micro"><b>SPEC // ${p.num}</b><span>${shape(p)} · USD</span></div>
  <h2 id="offer-name">${p.name}</h2><div class="descr">${desc(p)}</div><p class="dResearch"></p>${p.available.length>1?packages(p):""}</div>
@@ -662,28 +767,33 @@ async function copyComparison(button){
 $('offerdata').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.dataset.copy)return;
  const d=b.dataset;
+ if(d.rate)return sendRating(b);
  if(d.share!=null)return copyComparison(b);
  if(d.put!=null)return include(active);
  if(d.page){dossier(active,d.page);tray.scrollTop=0;tray.querySelector('[data-page="'+d.page+'"]').focus({preventScroll:true});return}
- if(d.eligibility!=null)toggleFirst();else if(d.pack!=null)active.j=+d.j;else return;
+ if(d.eligibility!=null)toggleFirst();else if(d.pack!=null)chooseSize(active,+d.j);else return;
  draw();dossier(active,dPage);
  tray.querySelector(d.eligibility!=null?'.switch':'[data-j="'+active.j+'"]').focus({preventScroll:true})
 });
 
 
-let returnTo;tray.addEventListener('close',()=>{if(returnTo&&!returnTo.isConnected)document.querySelector(`[data-open="${active.i}"]`)?.focus({preventScroll:true})});
+let returnTo;tray.addEventListener('close',()=>{if(returnTo&&!returnTo.isConnected)document.querySelector(`[data-${returnTo.hasAttribute('data-coa')?'coa':'open'}="${active.i}"]`)?.focus({preventScroll:true})});
 $('results').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)returnTo=b},true);
 async function copyCode(b){const code=b.dataset.copy;let ok=false;const zone=tray.open?$('drawerFeedback'):$('cardFeedback');zone.className='sr';zone.textContent='';try{await navigator.clipboard.writeText(code);ok=true}catch{const t=document.createElement('textarea');t.style.cssText='position:fixed;top:0;left:0;opacity:0';t.value=code;t.readOnly=true;(tray.open?tray:document.body).append(t);t.select();try{ok=document.execCommand('copy')}catch{}t.remove();b.focus({preventScroll:true})}if(!ok){zone.className='manual';zone.innerHTML=`Clipboard blocked. Copy manually: <input aria-label="Promo code" readonly value="${code}"><button>Dismiss</button>`;zone.querySelector('input').select();zone.querySelector('button').onclick=()=>{zone.replaceChildren();zone.className='sr';b.focus()};return}globalThis.aaMeasure?.count('code_copy');zone.textContent=code+' copied';clearTimeout(b.reset);b.dataset.state='copied';b.textContent='COPIED';b.reset=setTimeout(()=>{delete b.dataset.state;b.textContent=code},1200)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b)copyCode(b)});
 
-function reset(){inspect(0);returning.clear();only=table=first=false;$('q').value=$('scope').value=$('sort').value='';products.forEach(p=>p.j=p.initial);draw()}
-$('q').oninput=$('scope').onchange=$('sort').onchange=draw;$('reset').onclick=reset;$('first').onclick=()=>{toggleFirst();draw()};$('all').onclick=()=>{only=false;draw()};$('saved').onclick=()=>{only=!only;draw()};$('grid').onclick=()=>{table=false;draw()};$('compare').onclick=()=>{table=true;draw()};
+function reset(){inspect(0);returning.clear();stockOnly=lotOnly=compactView=only=table=first=false;$('q').value=$('scope').value=$('sort').value='';products.forEach(p=>p.j=p.initial);draw()}
+$('q').oninput=$('scope').onchange=$('sort').onchange=draw;$('reset').onclick=reset;$('first').onclick=()=>{toggleFirst();draw()};$('all').onclick=()=>{only=false;draw()};$('saved').onclick=()=>{only=!only;draw()};$('grid').onclick=()=>{compactView=table=false;draw()};
+$('compact').onclick=()=>{compactView=true;table=false;draw()};
+$('compare').onclick=()=>{compactView=false;table=true;draw()};
+$('stockOnly').onclick=()=>{stockOnly=!stockOnly;draw()};
+$('lotOnly').onclick=()=>{lotOnly=!lotOnly;draw()};
 document.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>{$('scope').value=b.dataset.type;draw()});
 document.querySelectorAll('[data-order]').forEach(b=>b.onclick=()=>{$('sort').value=b.dataset.order;$('sorting').open=false;$('sorting').querySelector('summary').focus();draw()});
 document.addEventListener('click',e=>{if(!$('sorting').contains(e.target))$('sorting').open=false});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sorting').open){$('sorting').open=false;$('sorting').querySelector('summary').focus()}});
-$('results').addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.put!=null)return include(products[b.dataset.put]);let {star,pack:idx,j,open,clear}=b.dataset;if(clear!=null)return reset();if(open!=null)return dossier(products[open]);
-if(star!=null){let key=products[star].key;saved.has(key)?saved.delete(key):saved.add(key);try{localStorage.setItem('am-spectrum-02-stars',JSON.stringify([...saved]))}catch{}draw();document.querySelector(`[data-star="${star}"]`)?.focus({preventScroll:true})}if(idx!=null){products[idx].j=+j;draw();document.querySelector(`[data-pack="${idx}"][data-j="${j}"]`)?.focus({preventScroll:$('sort').value!=='low'})}});
+$('results').addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.evidence){returnTo=b;return openCertificates(products[b.dataset.item],+b.dataset.evidence)}if(b.dataset.coa!=null){returnTo=b;return openCertificates(products[b.dataset.coa])}if(b.dataset.put!=null)return include(products[b.dataset.put]);let {star,pack:idx,j,open,clear}=b.dataset;if(clear!=null)return reset();if(open!=null)return dossier(products[open]);
+if(star!=null){let key=products[star].key;saved.has(key)?saved.delete(key):saved.add(key);try{localStorage.setItem('am-spectrum-02-stars',JSON.stringify([...saved]))}catch{}draw();document.querySelector(`[data-star="${star}"]`)?.focus({preventScroll:true})}if(idx!=null){chooseSize(products[idx],+j);draw();document.querySelector(`[data-pack="${idx}"][data-j="${j}"]`)?.focus({preventScroll:$('sort').value!=='low'})}});
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!document.querySelector('dialog[open]')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.target!==$('q')){e.preventDefault();$('q').focus()}});draw();
 document.querySelectorAll('[data-help]').forEach(btn=>btn.onclick=()=>$('help').showModal());
 $('backtop').onclick=()=>{$('all').focus({preventScroll:true});window.scrollTo(0,0)};
@@ -716,7 +826,7 @@ $('catalogSearch').onsubmit=e=>{
 // A direct partner preview shares the same catalog and price rules as the cards.
 function partnerListing(){
  const v=vendorById.get(17);
- if(!v)return '<p>This listing is unavailable.</p>';
+ if(!v||couponInfo(v).blocked)return '<p>This listing is unavailable.</p>';
  const offers=offersBySize.filter(q=>q.vendor===v.id);
  const ordered=products.flatMap(product=>offers.filter(q=>q.product===product.key)
    .sort((a,b)=>parseFloat(a.size)-parseFloat(b.size)).map(q=>({q,product})));
@@ -756,14 +866,19 @@ openInfo(location.hash.slice(1));
 
 // Static comparison pages use a fragment so campaign URLs and size filters stay out of the index.
 function focusPackage(){
- const match=/^#package-([0-9]{2})-([0-9]+)$/.exec(location.hash);
+ const match=/^#(?:package|coa)-([0-9]{2})-([0-9]+)(?:-([0-9]+))?$/.exec(location.hash);
  if(!match)return;
  const item=products.find(p=>p.num===match[1]), index=Number(match[2]);
  if(!item)return;
  if(!item.available.some(opt=>opt.j===index)){ $('slot-'+item.num)?.scrollIntoView({block:'start'});return; }
+ $('q').value=$('scope').value='';only=table=stockOnly=lotOnly=false;
  item.j=index;
  draw();
  $('slot-'+item.num)?.scrollIntoView({block:'start'});
+ if(location.hash.startsWith('#coa-')){
+  returnTo=document.querySelector('[data-coa="'+item.i+'"]');
+  openCertificates(item,Number(match[3])||undefined);
+ }
 }
 window.addEventListener('hashchange',focusPackage);
 focusPackage();

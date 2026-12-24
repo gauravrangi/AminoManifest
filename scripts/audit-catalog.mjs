@@ -47,7 +47,8 @@ for(const q of offers){
     assert.equal(v.first_single_pct,30);assert.equal(v.buyer_discount_pct,10);
   }
   const calc=(first,subtotal=q.cents)=>priceBreakdown(q,v,first,subtotal).est;
-  const expected=pct=>q.state==='out'||pct==null?null:Math.floor((q.cents*(100-pct)+50)/100);
+  const blocked=priceBreakdown(q,v).check.blocked;
+  const expected=pct=>q.state==='out'||blocked||pct==null?null:Math.floor((q.cents*(100-pct)+50)/100);
   assert.equal(calc(false),expected(v.discount_first_only?0:v.buyer_discount_pct),key);
   if(v.slug==='bench-grade-peptides'){
     assert.equal(v.automatic,true);assert.equal(v.over_cents,20000);
@@ -58,11 +59,11 @@ for(const q of offers){
   assert.equal(calc(true),expected(rate),key);
   rows.push([v.name,p.name,q.size,q.state,(q.cents/100).toFixed(2),v.affiliate_code,
     ...[true,false].map(first=>calc(first)==null?'':(calc(first)/100).toFixed(2)),
-    q.state==='out'?'Disabled':q.direct?'Product':'Store',q.order_url||v.store_url,'','','']);
+    q.state==='out'?'Disabled':q.direct?'Product':'Store',q.order_url||v.store_url,q.reviewed||'2026-12-20',q.stock_checked||q.reviewed||'2026-12-20',priceBreakdown(q,v).check.text,'','']);
 }
 assert.equal(new Set(offers.map(o=>o.product)).size,products.length);
 if(process.argv.includes('--csv')){
-  const header=['Vendor','Compound','Size','Snapshot status','List USD','Code','First order USD (one item)','Repeat USD','Destination','Affiliate URL','Date reviewed','Current price USD','Reviewer notes'];
+  const header=['Vendor','Compound','Size','Snapshot status','List USD','Code','First order USD (one item)','Repeat USD','Destination','Affiliate URL','Price snapshot','Availability snapshot','Discount evidence','Current price USD','Reviewer notes'];
   const cell=v=>'"'+String(v).replace(/^[=+\-@]/,"'$&").replaceAll('"','""')+'"';
   console.log([header,...rows.sort((a,b)=>a[0].localeCompare(b[0])||a[1].localeCompare(b[1]))].map(row=>row.map(cell).join(',')).join('\r\n'));
 }else{

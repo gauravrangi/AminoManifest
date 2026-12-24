@@ -1,0 +1,82 @@
+{
+  "1": {
+    "fee": 795,
+    "free": 15000,
+    "basis": "unspecified",
+    "above": true,
+    "source": "https://peptide.express/shipping",
+    "checked": "2026-12-24"
+  },
+  "4": {
+    "fee": 1060,
+    "free": 5000,
+    "basis": "unspecified",
+    "source": "https://ouralus.com/shipping/",
+    "checked": "2026-12-24"
+  },
+  "6": {
+    "fee": null,
+    "free": 20000,
+    "basis": "unspecified",
+    "source": "https://validatedpeptides.com/contact",
+    "checked": "2026-12-24"
+  },
+  "7": {
+    "fee": 1500,
+    "free": 15000,
+    "basis": "unspecified",
+    "source": "https://veratisbio.com/shipping-returns",
+    "checked": "2026-12-24"
+  },
+  "8": {
+    "fee": null,
+    "free": 14900,
+    "basis": "unspecified",
+    "source": "https://www.vnglabs.com/shipping/",
+    "checked": "2026-12-24"
+  },
+  "9": {
+    "fee": null,
+    "free": 20000,
+    "basis": "unspecified",
+    "above": true,
+    "source": "https://voidresearch.shop/product/ghk-cu",
+    "checked": "2026-12-24"
+  },
+  "11": {
+    "fee": null,
+    "free": 20000,
+    "basis": "net",
+    "above": true,
+    "source": "https://gigacompounds.com/shipping-delivery-policy",
+    "checked": "2026-12-24"
+  },
+  "12": {
+    "fee": 1000,
+    "free": 20000,
+    "basis": "unspecified",
+    "source": "https://nexalabs.shop/product/reconstitution-solution/",
+    "checked": "2026-12-24"
+  },
+  "14": {
+    "fee": 1299,
+    "free": 14900,
+    "basis": "net",
+    "source": "https://arcticlabsupply.com/faq",
+    "checked": "2026-12-24"
+  },
+  "15": {
+    "fee": 1300,
+    "free": 20000,
+    "basis": "net",
+    "source": "https://www.benchgradepeptides.com/shipping",
+    "checked": "2026-12-24"
+  },
+  "17": {
+    "fee": null,
+    "free": 25000,
+    "basis": "unspecified",
+    "source": "https://www.peepsandpeps.com/faq/",
+    "checked": "2026-12-24"
+  }
+}

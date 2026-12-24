@@ -1,3 +1,4 @@
+import {snapshot as couponVendors} from './catalog-data.js';
 import {deskPanels,deskCSS,deskClient} from './desk.js';
 import {manager,saveDraft} from './vendor-manager.js';
 import {finance} from './ledger.js';
@@ -74,6 +75,25 @@ function subIdParam(env, vendor, target) {
   return [...target.searchParams.keys()].some(k=>k.toLowerCase()===key.toLowerCase()) ? '' : key;
 }
 const eventNames = new Set(['page_view','article_read','catalog_search','dossier_open','manifest_add','code_copy']);
+// Voluntary, aggregate store feedback. Never used to verify an offer or book a sale.
+async function couponFeedback(request,env) {
+  if(request.method!=='POST')return wrongMethod('POST');
+  if(request.headers.get('Origin')!==new URL(request.url).origin)return reply(null,403);
+  if(request.headers.get('Content-Type')?.split(';')[0].trim()!=='application/json')return reply(null,415);
+  const key='feedback:'+(request.headers.get('CF-Connecting-IP')||'local');
+  if(env.ACTION_LIMIT&&!(await env.ACTION_LIMIT.limit({key})).success)return reply(null,429);
+  let body;
+  try{body=JSON.parse(await readBody(request,200))}
+  catch(err){if(err instanceof InputError)throw err;return reply(null,400)}
+  if(!body||typeof body!=='object'||Object.keys(body).sort().join(',')!=='code,result,store'||
+     !['worked','failed'].includes(body.result)||
+     !couponVendors.some(v=>v.status==='live'&&v.slug===body.store&&v.code===body.code))return reply(null,400);
+  await env.DB.prepare(`INSERT INTO coupon_feedback(day,vendor,code,result) VALUES (?,?,?,?)
+    ON CONFLICT(day,vendor,code,result) DO UPDATE SET total=total+1`)
+    .bind(new Date().toISOString().slice(0,10),body.store,body.code,body.result).run();
+  return reply(null,204);
+}
+
 async function activity(request,env,ctx) {
   if(request.method!=='POST')return wrongMethod('POST');
   if(request.headers.get('Origin')!==new URL(request.url).origin || !optedIn(request)) return reply(null,403);
@@ -540,6 +560,16 @@ async function postback(request,env,slug){
 
 async function api(request, db, url, bearer) {
   const path = url.pathname.slice('/api/admin'.length);
+  if(path==='/coupon-feedback'){
+    if(request.method!=='GET')return wrongMethod('GET');
+    const {from,to}=rangeFor(url);
+    const {results}=await db.prepare(`SELECT vendor,code,MAX(day) AS latest,
+      SUM(CASE WHEN result='worked' THEN total ELSE 0 END) AS worked,
+      SUM(CASE WHEN result='failed' THEN total ELSE 0 END) AS failed
+      FROM coupon_feedback WHERE day BETWEEN ? AND ? GROUP BY vendor,code ORDER BY failed DESC,latest DESC`)
+      .bind(from.slice(0,10),to.slice(0,10)).all();
+    return json(results);
+  }
   if (path === '/metrics' || path === '/clicks.csv' || path === '/conversions.csv' || path === '/payouts.csv') {
     if (request.method !== 'GET') return wrongMethod('GET');
     const period = rangeFor(url);
@@ -642,6 +672,7 @@ export default {
     const isAPI = path === '/api/admin' || path.startsWith('/api/admin/');
     try {
       if (path.startsWith('/api/admin/webhooks/'))return await postback(request,env,path.slice('/api/admin/webhooks/'.length));
+      if (path === '/activity' && url.searchParams.get('coupon')==='1')return await couponFeedback(request,env);
       if (path === '/activity') return await activity(request,env,ctx);
       if (path === '/go') return redirect(request,env,ctx,url.searchParams);
       if (isAPI || path === '/admin' || path.startsWith('/admin/')) return await admin(request,env,url,isAPI);
@@ -802,6 +833,12 @@ function dashboard() {
           <thead><tr><th>Peptide</th><th>Size</th><th>Clicks</th><th>Share</th></tr></thead><tbody id="products"></tbody>
         </table></div></section>
     </div>
+    <section class="panel board">
+      <div class="panel-head"><h2>Code feedback</h2><span class="tag">Visitor reports · Unverified</span></div>
+      <div class="scroll"><table aria-label="Code feedback"><thead><tr><th>Vendor</th><th>Code</th><th>Worked</th><th>Failed</th><th>Last report</th></tr></thead>
+      <tbody id="codeReports"></tbody></table></div>
+      <p class="foot">Each response counts as one submission. Multiple reports can come from the same person. Check the merchant’s terms before changing a rate.</p>
+    </section>
     ${deskPanels(vendorOptions)}
     <section class="panel board">
       <div class="panel-head"><h2>Vendor leaderboard</h2><span class="tag" id="activity"></span></div>
@@ -964,6 +1001,9 @@ async function load(next) {
   try {
     const data=await request('metrics?range='+next);
     if(id!==serial)return;
+    request('coupon-feedback?range='+next).then(rows=>{
+      if(id===serial)table('codeReports',rows.map(r=>[r.vendor,r.code,count(r.worked),count(r.failed),r.latest]),5,'No code reports in this period.');
+    }).catch(()=>{if(id===serial)table('codeReports',[],5,'Code feedback unavailable. Check the feedback migration.');});
     range=next;
     for(const b of rangeButtons){
       b.classList.toggle('active',b.dataset.range===range);

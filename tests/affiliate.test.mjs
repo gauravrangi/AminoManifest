@@ -79,15 +79,16 @@ test('static files and the complete offer matrix preserve vendor destinations an
     const p={key:q.product,size:q.size};
     for (const page of ['cards','compare','dossier','manifest']){
       const href=destination(p,o,page);
-      if(page==='manifest' && q.state!=='listed'){assert.equal(href,''); continue;}
+      if(q.state!=='listed'){assert.equal(href,''); continue;}
       const url=new URL(href.replaceAll('&amp;','&'),origin);
       assert.equal(url.pathname,'/go');
       const params=Object.fromEntries(url.searchParams);
-      assert.deepEqual(params,{v:v.slug,p:q.product,s:q.size,via:page,u:page==='manifest'?(q.order_url||v.store_url):v.store_url,
+      assert.deepEqual(params,{v:v.slug,p:q.product,s:q.size,via:page,u:q.order_url||v.store_url,
         utm_source:'qa_test',utm_medium:'email',utm_campaign:'a-b'});
     }
   }
-  assert.equal((app.match(/rel="noopener noreferrer sponsored"/g)||[]).length,4);
+  assert.equal((app.match(/rel="noopener noreferrer sponsored"/g)||[]).length,3);
+  assert.match(file(root+'assets/catalog-view.js'),/rel="noopener noreferrer sponsored"/);
 });
 test('private login, signed session, origin checks, logout and bearer API',async()=>{
   const login=await get('/admin');
@@ -285,6 +286,10 @@ test('generated sitemap and all catalog pages resolve as canonical HTML',async()
       for(const [,id] of html.matchAll(/href="#(size-\d+)"/g))assert(html.includes('id="'+id+'"'));
     }
     for(const [,dest] of html.matchAll(/<a [^>]*href="(\/[^"#?]*)/g)){
+      if(dest==='/go'){
+        assert.match(html,/data-source-link href="\/go\?v=[a-z0-9-]+&amp;p=[a-z0-9-]+&amp;s=[0-9]+\+mg&amp;u=https%3A%2F%2F/);
+        continue;
+      }
       if(dest!=='/feed.xml')assert(urls.includes('https://aminoauditor.com'+dest),path+' broken link '+dest);
     }
     assert(!html.includes('undefined'));
@@ -463,10 +468,18 @@ test('browser to local D1, campaign CSV, consent withdrawal and private dashboar
     await Promise.all([page.waitForEvent('load'),page.locator('[data-choice=off]').click()]);
     assert(!(await context.cookies()).some(c=>c.name==='aa_counted'));
     assert.equal(await page.locator('a[href*="utm_source"]').count(),0);
+    await page.locator('#slot-01 [data-open]').click();
+    await page.locator('.reviewRow summary').first().click();
+    const feedback=page.waitForResponse(r=>r.url().includes('/activity?coupon=1'));
+    await page.locator('[data-rate=worked]').first().click();
+    assert.equal((await feedback).status(),204);
+    await page.getByText(/Feedback recorded/).waitFor();
     await page.goto(origin+'/admin');
     await page.locator('[name=token]').fill(token);
     await page.locator('[name=token]').press('Enter');
     await page.locator('#quality tr').first().waitFor();
+    await page.locator('#codeReports tr').first().waitFor();
+    assert.match(await page.locator('#codeReports').innerText(),/AUDIT|GC-X35AA/);
     assert.equal(await page.locator('#sources tr').count(),5);
     for(const period of ['today','7d','30d','mtd','all']){
       const res=page.waitForResponse(r=>r.url().endsWith('metrics?range='+period));
@@ -573,4 +586,24 @@ test('vendor scoped postback, retry, automatic receipt match and refund',async()
   assert.equal((await read()).unmatched_payouts,0);
   assert.equal((await event({event:'refund',order_ref:order.order_ref,revision:0,reason:'return'})).status,200);
   assert.equal((await read()).unmatched_payouts,1);
+});
+
+test('coupon feedback validates submissions, isolates reporting and never changes price or sales',async()=>{
+  const path='/activity?coupon=1';
+  const send=(body,source=origin)=>get(path,{Origin:source,'Content-Type':'application/json'},{method:'POST',body:JSON.stringify(body)});
+  const row={store:'ouralus',code:'AUDIT',result:'worked'};
+  assert.equal((await get('/api/admin/coupon-feedback')).status,401);
+  assert.equal((await send(row,'https://example.org')).status,403);
+  assert.equal((await send({...row,order:'no'})).status,400);
+  assert.equal((await send({...row,store:'invalid'})).status,400);
+  assert.equal((await send({...row,code:'AUDITOR'})).status,400);
+  assert.equal((await send({...row,result:'unknown'})).status,400);
+  const before=await metrics();
+  for(const result of ['worked','failed','failed'])assert.equal((await send({...row,result})).status,204);
+  const after=await metrics();
+  assert.deepEqual(after.totals,before.totals);
+  const response=await get('/api/admin/coupon-feedback?range=all',bearer);
+  assert.equal(response.status,200);
+  const r=(await response.json()).find(v=>v.vendor==='ouralus');
+  assert.deepEqual([r.vendor,r.code,r.worked,r.failed],['ouralus','AUDIT',1,2]);
 });

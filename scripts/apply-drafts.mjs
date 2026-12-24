@@ -19,11 +19,18 @@ for(const raw of edits){
   assert(v,'Unknown catalog vendor');
   if(change.status==='live')hidden.delete(v.id);else hidden.add(v.id);
   const reset=v.affiliate_code!==change.code||v.store_url!==change.link;
+  if(reset||v.buyer_discount_pct!==change.discount)delete v.coupon_check;
   Object.assign(v,{affiliate_code:change.code,store_url:change.link,buyer_discount_pct:change.discount,status:change.status});
   for(const row of change.offers){
     const q=offersBySize.find(x=>x.product===row.product&&x.vendor===v.id&&x.size===row.size);
     assert(q,'Catalog changed. Export the latest version.');
-    if(q.cents!==row.cents)q.reviewed=new Date().toISOString().slice(0,10);
+    const today=new Date().toISOString().slice(0,10);
+    const before=q.note==='Backorder'?'backorder':q.state;
+    if(before!==row.state)q.stock_checked=today;
+    if(q.cents!==row.cents){
+      q.stock_checked??=q.reviewed||'2026-12-20';
+      q.reviewed=today;
+    }
     q.cents=row.cents;q.state=row.state==='out'?'out':'listed';
     if(q.note==='Backorder')delete q.note;
     if(row.state==='backorder')q.note='Backorder';

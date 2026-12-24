@@ -1,0 +1,5 @@
+.jump{display:inline-block;white-space:normal;min-width:115px;max-width:170px;font:700 12px/1.4 var(--mono);text-underline-offset:3px}
+.scroll td small{white-space:normal;line-height:1.35}
+.copyNotice{position:fixed;bottom:14px;right:14px;display:flex;align-items:center;gap:7px;max-width:calc(100vw - 28px);padding:9px 12px;background:#0b0c0d;color:white;z-index:1200;font:600 12px/1.25 var(--mono);border:1px solid white}
+.copyNotice input{color:#0b0c0d;background:#00f0b5;padding:5px;width:95px;text-align:center;font:inherit}
+.copyNotice button{color:white;background:transparent;font:22px Arial;min-width:28px;height:30px;border:0;cursor:pointer}

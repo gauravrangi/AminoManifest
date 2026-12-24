@@ -2,14 +2,14 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Reconstitution calculator | AminoAuditor</title>
-<meta name="description" content="Enter the total mass and final solution volume to see the concentration in mg/mL and µg/mL.">
+<meta name="description" content="Calculate concentration and convert a desired amount to mL and U-100 syringe units.">
 <link rel="canonical" href="https://aminoauditor.com/calculator/">
 <link rel="alternate" type="application/rss+xml" title="The Vial Report | AminoAuditor" href="/feed.xml">
 <meta name="referrer" content="no-referrer">
 <meta property="og:site_name" content="AminoAuditor">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Reconstitution calculator">
-<meta property="og:description" content="Enter the total mass and final solution volume to see the concentration in mg/mL and µg/mL.">
+<meta property="og:description" content="Calculate concentration and convert a desired amount to mL and U-100 syringe units.">
 <meta property="og:url" content="https://aminoauditor.com/calculator/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://aminoauditor.com/assets/share/home-v1.jpg">
@@ -20,7 +20,7 @@
 <meta property="og:image:alt" content="AminoAuditor logo above a tray of silver, mint, orange and blue vial caps">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Reconstitution calculator">
-<meta name="twitter:description" content="Enter the total mass and final solution volume to see the concentration in mg/mL and µg/mL.">
+<meta name="twitter:description" content="Calculate concentration and convert a desired amount to mL and U-100 syringe units.">
 <meta name="twitter:image" content="https://aminoauditor.com/assets/share/home-v1.jpg">
 <meta name="twitter:image:alt" content="AminoAuditor logo above a tray of silver, mint, orange and blue vial caps">
 <link rel="apple-touch-icon" sizes="180x180" href="https://aminoauditor.com/assets/share/touch-v1.png">
@@ -32,8 +32,9 @@
 
 
 <script defer src="/assets/measurement.js?v=dd336d297460"></script>
-<link rel="stylesheet" href="/assets/calculator.css?v=944706acf736">
-<script defer src="/assets/calculator.js?v=0b98c577c8e6"></script>
+
+<link rel="stylesheet" href="/assets/calculator.css?v=f395eb85f564">
+<script defer src="/assets/calculator.js?v=26290cd1c4c4"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Catalog","item":"https://aminoauditor.com/"},{"@type":"ListItem","position":2,"name":"Calculator","item":"https://aminoauditor.com/calculator/"}]}</script>
 </head><body>
 <div class="shell">
@@ -62,16 +63,16 @@
   </nav>
 </header>
 <main>
-<div class="lead"><div><span class="label">AminoAuditor // Lab tools</span><h1>Reconstitution calculator</h1><p>Enter the total mass and final solution volume to see the concentration in mg/mL and µg/mL.</p></div>
+<div class="lead"><div><span class="label">AminoAuditor // Lab tools</span><h1>Reconstitution calculator</h1><p>Calculate concentration and convert a desired amount to mL and U-100 syringe units.</p></div>
 </div>
-<section id="calculator" class="lab-tool" aria-label="Concentration calculator"><div class="lab-interior">
+<section id="calculator" class="lab-tool" aria-label="Concentration and volume calculator"><div class="lab-interior">
     <form id="lab-math" autocomplete="off" novalidate hidden>
       <div class="lab-inputs">
         <div class="lab-bar"><span>Sample details</span><button class="lab-reset" type="reset">Reset</button></div>
         <div class="lab-entry">
     <label for="lab-mass">Total mass</label>
     <div class="lab-field">
-      <input id="lab-mass" type="text" inputmode="decimal" maxlength="18" placeholder="0" spellcheck="false" aria-describedby="lab-error" required>
+      <input id="lab-mass" type="text" inputmode="decimal" placeholder="0" spellcheck="false" aria-describedby="lab-error" required>
       <select id="mass-unit" aria-label="Mass unit">
         <option value="1">mg</option><option value="0.001">µg</option><option value="1000">g</option>
       </select>
@@ -79,21 +80,48 @@
         <div class="lab-entry">
     <label for="lab-volume">Final solution volume</label>
     <div class="lab-field">
-      <input id="lab-volume" type="text" inputmode="decimal" maxlength="18" placeholder="0" spellcheck="false" aria-describedby="lab-error" required>
+      <input id="lab-volume" type="text" inputmode="decimal" placeholder="0" spellcheck="false" aria-describedby="lab-error" required>
       <select id="volume-unit" aria-label="Volume unit">
         <option value="1">mL</option><option value="0.001">µL</option><option value="1000">L</option>
       </select>
     </div></div>
+        <div class="lab-entry">
+    <label for="lab-target">Desired amount</label>
+    <div class="lab-field">
+      <input id="lab-target" type="text" inputmode="decimal" placeholder="0" spellcheck="false" aria-describedby="lab-error">
+      <select id="target-unit" aria-label="Desired amount unit">
+        <option value="0.001">µg</option><option value="1">mg</option>
+      </select>
+    </div></div>
+        <fieldset class="lab-size">
+          <legend>U-100 syringe capacity</legend>
+          <div><label><input type="radio" name="capacity" value="30"><span>0.3 mL</span></label><label><input type="radio" name="capacity" value="50"><span>0.5 mL</span></label><label><input type="radio" name="capacity" value="100" checked><span>1 mL</span></label></div>
+        </fieldset>
         <p id="lab-error" role="alert" hidden></p>
       </div>
       <div class="lab-answer">
+        <div class="lab-reading">
+          <label for="lab-draw">U-100 syringe reading</label>
+          <output id="lab-draw" for="lab-mass lab-volume lab-target mass-unit volume-unit target-unit" aria-live="polite" aria-atomic="true">
+            <span><b id="lab-units">—</b> <span id="lab-unit-name">units</span></span>
+            <span><b id="lab-ml">—</b> mL</span>
+          </output>
+          <div class="lab-scale" aria-hidden="true">
+            <div class="lab-track"><div id="lab-fill" hidden></div></div>
+            <div id="lab-marks"></div>
+          </div>
+          <p id="lab-hint" role="status"></p>
+        </div>
+        <div class="lab-concentration">
         <label for="lab-result">Concentration</label>
         <output id="lab-result" for="lab-mass lab-volume mass-unit volume-unit" aria-live="polite" aria-atomic="true"><span><b>—</b> mg/mL</span> <span><b>—</b> µg/mL</span></output>
         <p id="lab-formula">Total mass ÷ final solution volume</p>
+        </div>
       </div>
     </form>
-    <noscript>Enable JavaScript to calculate concentration. Divide the total mass in mg by the final volume in mL.</noscript>
-    <p class="lab-notice">For laboratory research only. This tool calculates concentration. It does not provide dosing or preparation instructions. Values stay in this browser tab.</p>
+    <noscript>Enable JavaScript to calculate concentration and volume. Divide the total mass in mg by the final volume in mL to find the concentration.</noscript>
+    <p class="lab-notice"><strong>U-100 only.</strong> 100 scale units equal 1 mL. Check the markings on your syringe. Scale units measure volume, not peptide potency.</p>
+    <p class="lab-notice">For laboratory research only. No dose or injection recommendations. Values stay in this browser tab.</p>
   </div></section>
 </main>
 <footer><b>Research use only</b><p>All listed compounds are for laboratory research use only, not for human or veterinary consumption. AminoAuditor makes no dosing, injection or medical claims.</p>

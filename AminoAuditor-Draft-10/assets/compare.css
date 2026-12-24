@@ -1,0 +1,217 @@
+/* Price and package remain one visual unit at every breakpoint. */
+#campaign{min-height:0}
+.heroText{padding:1.8cqw 2.4cqw}
+#heroTitle{font-size:3.1cqw}
+.heroText p{margin:10px 0 15px;font-size:clamp(14px,1.24cqw,18px)}
+#q{font:500 clamp(16px,1.36cqw,21px)/1.2 Arial,sans-serif;letter-spacing:-.015em}
+#refine{flex-wrap:wrap;gap:8px}
+#refine .refineOpt{border:1px solid #bdbeb8}
+#refine .refineOpt:before{content:"";display:block;width:11px;height:11px;border:1px solid}
+#refine .refineOpt[aria-pressed=true]{color:white;background:var(--ink)}
+#refine .refineOpt[aria-pressed=true]:before{background:var(--mint);box-shadow:inset 0 0 0 2px var(--ink)}
+#vendorResults,#matchNote,.groupTitle{font:600 12px/1.45 var(--mono)}
+#vendorResults,#matchNote{margin:0 var(--pad) 12px}
+.vendorHits{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.vendorHits strong{margin-right:7px;text-transform:uppercase}
+.vendorHits a{background:var(--bone);padding:10px 12px;border:var(--line);display:flex;gap:10px;align-items:center;color:var(--ink);text-decoration:none}
+.vendorHits a span{color:#183ac4}
+.vendorHits a:hover{background:var(--mint)}
+.groupTitle{grid-column:1/-1;padding:12px 0 0;border-top:var(--line);font-size:14px}
+#cards article{border:var(--line);background:var(--bone)}
+#cards .spec{background:#121516;color:#e6e9e4;height:30px;gap:8px;align-items:center;font-size:10px}
+#cards .spec b,#cards .spec .coaButton{color:var(--signal)}
+#cards .spec .coaButton{min-height:29px;color:#fff;font-size:11px;margin-left:auto}
+#cards .spec i{background:var(--signal)}
+#cards .product{padding:13px var(--pad) 0}
+#cards article .product{padding-block:13px 0}
+#cards .detail{margin:3px 0 0;line-height:1.3;font-size:13px;padding-right:0}
+#cards .winner{padding:11px 0 8px}
+#cards .winner strong{font-size:clamp(24px,7.2cqw,32px);gap:1px}
+.estimateLabel,.lineDoc,.primaryOffer,.docTag,.pickMeta,.lotCompare,.stockDate,.blockedCode{font:600 11px/1.35 var(--mono);letter-spacing:0}
+.estimateLabel{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#51544e;margin-bottom:1px}
+#cards .winner .unit{font-size:12px;margin:2px 0 0;color:#454842}
+#cards .winner .amount{letter-spacing:-.045em}
+#cards .winner .size{height:34px}
+#cards .offerSummary{padding:0 var(--pad) 14px}
+.pickMeta,.primaryOffer,.startOrder,.lotCompare{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.pickMeta{font:14px/1.3 Arial,sans-serif;min-height:26px}
+.pickMeta b{font-weight:600}
+.docTag{font-size:11px;color:#565953;white-space:normal;text-align:right;max-width:55%;overflow-wrap:anywhere}
+button.docTag{color:#1438c2;min-height:26px}
+button.docTag:hover,.lotCompare:hover b{text-decoration:underline;text-underline-offset:3px}
+.primaryOffer{gap:8px;margin-top:6px}
+.startOrder,#offers .offer-end .outpost{background:var(--ink);color:var(--bone);flex:1;min-height:38px;justify-content:center;text-decoration:none;text-transform:uppercase;font:700 clamp(10px,3.05cqw,12px)/1.25 var(--mono);padding:6px 8px;letter-spacing:.01em}
+.startOrder:hover,#offers .offer-end .outpost:hover{color:var(--mint)}
+.primaryOffer .stamp .code{font-size:12px;width:auto;min-width:74px;min-height:38px;border:1px dashed var(--ink);padding-inline:6px}
+.primaryOffer .stamp .tip{left:0;right:auto;width:200px;white-space:normal}
+#cards .lineDoc,.matrix .lineDoc{display:block;font-size:10px;line-height:1.15;margin-top:3px;color:#50544e;font-weight:400;overflow-wrap:anywhere}
+#cards .prices td{height:46px}
+#cards .prices tr>:first-child{width:38%}
+#cards .prices tr>:nth-child(2){width:17%}
+#cards .lotCompare{width:100%;padding:9px var(--pad);font-size:11px;text-align:left;border-top:var(--fine);min-height:42px}
+.lotCompare b{color:#1438c2;text-align:right}
+#cards .foot{gap:7px;padding-block:10px}
+#cards .empty{grid-column:1/-1}
+#cards.compactView{grid-template-columns:minmax(0,1fr);gap:7px}
+#cards.compactView:after{display:none}
+#cards.compactView article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr) minmax(0,.78fr);grid-row:auto;grid-template-rows:auto;align-items:center;gap:0;border:1px solid #a1a59a;border-left:5px solid var(--signal)}
+#cards.compactView :is(.frame,.spec,.prices,.lotCompare,.product p){display:none}
+#cards.compactView .cardQuote{display:grid;grid-template-columns:1fr 1fr;align-items:center}
+#cards.compactView .product{padding:8px 12px}
+#cards.compactView .product h2{font-size:clamp(14px,6.4cqw,20px)}
+#cards.compactView .winner{margin:0 12px;padding:10px 0}
+#cards.compactView .winner strong{font-size:21px}
+#cards.compactView .winner .size{padding-inline:7px;font-size:11px;height:30px;min-width:0}
+#cards.compactView .offerSummary{padding:7px 12px;border-left:var(--fine)}
+#cards.compactView .primaryOffer{margin-top:3px}
+#cards.compactView .startOrder{font-size:10px}
+#cards.compactView .foot{border:0;grid-template-columns:1fr;padding:6px 9px;gap:3px}
+#cards.compactView .foot button{height:33px;font-size:11px}
+#offers .offer-end{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+#offers .offer-end .log{flex:1 1 55%;line-height:1.4;white-space:normal;font-size:11px}
+#offers .offer-end .outpost{flex:1 1 100%;font-size:12px;margin-top:5px}
+#offers .stockDate{color:#4b514e;margin:9px 0 4px;font-weight:400}
+.reviewRow summary{cursor:pointer;font:600 11px/1.5 var(--mono);padding:5px 0;color:#273677}
+.reviewRow div,.reviewRow [role=status]{font:14px/1.4 Arial,sans-serif}
+.vote{display:flex;gap:6px;margin:6px 0}
+.vote button{padding:8px 10px;border:var(--line);font:600 12px var(--mono)}
+.vote button:hover{background:var(--mint)}
+#offers .coaMore{flex-wrap:wrap}
+.copyNotice{position:fixed;bottom:14px;right:14px;display:flex;align-items:center;gap:7px;max-width:calc(100vw - 28px);padding:9px 12px;background:#0b0c0d;color:white;z-index:1200;font:600 12px/1.25 var(--mono);border:1px solid white}
+.copyNotice input{color:#0b0c0d;background:#00f0b5;padding:5px;width:95px;text-align:center;font:inherit}
+.copyNotice button{color:white;background:transparent;font:22px Arial;min-width:28px;height:30px;border:0;cursor:pointer}
+@media(max-width:1090px){
+ #cards.compactView article{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,.8fr)}
+ #cards.compactView .cardQuote{display:block}
+ #cards.compactView .offerSummary{border:0;padding-top:0}
+ #cards.compactView .winner{padding-bottom:0}
+}
+@media(max-width:900px){.catalogRail .estimateNote{display:none}}
+@media(max-width:730px){
+ .heroText{padding:16px var(--pad)}
+ #heroTitle{font-size:6.65cqw}
+ .heroText p{margin:8px 0 12px;font-size:14px}
+ #campaign .billboard{height:23cqw;min-height:76px}
+ #campaign .billboard:has(#inspector:not([hidden])){height:48cqw}
+ #poster>img{object-position:50% 48%}
+ #q{padding-inline:7px 0}
+ .catalogRail{gap:4px;min-height:53px}
+ .catalogRail .seg button{width:33px}
+ #refine{display:flex;flex-wrap:wrap;gap:6px}
+ #refine .scope{flex:1 0 100%}
+ #refine button{min-height:36px}
+ #refine .refineOpt{flex:1 1 42%;padding-inline:4px}
+ #refine #first{flex:1 1 75%;justify-content:center}
+ #refine #mobile-help{flex:1 1 50%}
+ .vendorHits a{flex:1 1 100%;justify-content:space-between}
+ .vendorHits:has(a:nth-of-type(4)){max-height:145px;overflow:auto}
+ .vendorHits:has(a:nth-of-type(4)) strong{width:100%}
+ #cards.compactView article{grid-template-columns:minmax(0,1fr)}
+ #cards.compactView .product{padding-block:6px 0}
+ #cards.compactView .winner{padding-top:3px}
+ #cards.compactView .foot{grid-template-columns:1fr 1fr;padding:0 12px 8px}
+ #cards.compactView .offerSummary{padding-bottom:8px}
+ #cards.compactView .product h2{font-size:17px}
+ #cards.compactView .primaryOffer .stamp .code,#cards.compactView .startOrder{min-height:33px}
+}
+@media(max-width:405px){
+ .catalogRail button,.catalogRail summary{padding-inline:5px;gap:3px}
+ .catalogRail .railActions{gap:0}
+ .catalogRail .seg button{width:31px}
+ .catalogRail #status{font-size:10px;letter-spacing:0}
+ #catalogSearch .run{width:39px}
+ #q::placeholder{font-size:14px}
+}
+@media(max-width:364px){
+ .catalogRail #filterToggle>.ico{display:none}
+ .catalogRail .seg button{width:29px}
+ .catalogRail #status,.catalogRail .railActions{font-size:9px}
+ .catalogRail .seg{margin:0}
+ .primaryOffer .stamp .code{font-size:11px;min-width:64px}
+ .startOrder svg{display:none}
+ .startOrder{padding:5px}
+ .estimateLabel{font-size:9px}
+}
+@media(max-width:730px) and (max-height:880px){
+ body.aa-choosing #campaign .billboard:has(#inspector[hidden]){display:none}
+ body.aa-choosing .heroText p{display:none}
+ body.aa-choosing #heroTitle{margin-bottom:10px}
+}
+#cards .spec>span{color:#c6c8c5}
+#cards .spec b{white-space:nowrap}
+#cards .spec .coaButton{white-space:nowrap}
+#cards .spec .coaButton:before{flex:none}
+#cards .spec b{color:#fff}
+#cards .spec .coaButton:hover{color:var(--mint)}
+#cards article{overflow:visible}
+.shipCaption{margin:12px 0 0;font:500 12px/1.45 var(--mono);color:#cdd3d0}
+#builder .planModes{display:flex;flex-wrap:wrap}
+#builder .planModes button{flex:1 1 94px;text-transform:none;min-width:0;border-bottom:var(--fine);line-height:1.3;gap:4px}
+#builder .planModes small,.freight small,.feeLine small,.mfShip>b small{display:block;font:12px/1.4 Arial,sans-serif;color:#535955}
+#builder .planModes small{font-size:11px}
+.freight,.feeLine{padding:15px var(--g);border-bottom:var(--line);background:var(--bone);color:var(--ink)}
+.freightTitle,.feeHead,.planChecks,.feeForm{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.freightTitle{font:650 15px/1.35 Unbounded,Arial,sans-serif;letter-spacing:-.03em}
+.freightTitle small{text-align:right;letter-spacing:0}
+.planChecks{margin:10px 0;justify-content:start;gap:6px}
+.planChecks button,.feeForm button{font:600 12px/1.3 var(--mono);border:1px solid #8e928b;padding:8px 10px}
+.planChecks button[aria-pressed=true],.feeForm button[type=submit]{background:var(--ink);border-color:var(--ink);color:var(--bone)}
+.planChecks button[aria-pressed=true]:before{content:"✓ ";color:var(--mint)}
+.feeHead{padding:6px 0;font:14px/1.35 Arial,sans-serif}
+.feeHead+.feeHead{border-top:var(--fine)}
+.feeHead b{font:700 15px/1.35 var(--mono)}
+.feeHead small{margin-top:1px}
+.freight>small{margin-top:9px}
+.freight p{font:14px/1.45 Arial,sans-serif;margin:10px 0 0}
+.freight .gapNote{background:#d6f9eb;padding:9px 11px;border-left:3px solid #007558}
+.feeLine{background:#f1f2ed;padding-block:8px 10px;border-bottom:var(--fine)}
+.feeLine a,.feeLine summary{font:600 12px/1.45 var(--mono);color:#1438c2;cursor:pointer;text-underline-offset:3px}
+.feeLine summary{padding:7px 0 2px}
+.feeForm{align-items:end;justify-content:start;margin:10px 0;flex-wrap:wrap}
+.feeForm label{font:500 12px/1.25 var(--mono)}
+#builder .feeForm input{display:block;background:white;border:var(--line);font:16px var(--mono);padding:6px;width:110px;height:36px;margin-top:4px}
+#builder .mfShip>b{text-align:right}
+#builder .mfShip>b small{font-size:11px;min-width:80px}
+#builder .mfDoc .coaLink{min-height:22px;overflow-wrap:anywhere;white-space:normal}
+#builder .mfDoc{overflow-wrap:anywhere}
+@media(max-width:365px){
+ #cards .spec>span{font-size:9px;letter-spacing:0}
+ #cards .spec{padding-inline:10px;gap:4px}
+ #cards .spec .coaButton{font-size:10px}
+ .heroText p{display:none}
+ #heroTitle{margin-bottom:12px}
+ #campaign .billboard:has(#inspector[hidden]){display:none}
+ .freightTitle{font-size:14px}
+ .planChecks button{padding:8px 5px;font-size:11px}
+}
+
+#offers .reviewRow summary,.feeLine summary{display:block;white-space:normal;overflow-wrap:anywhere;min-height:0;line-height:1.5}
+#offers .reviewRow summary{padding:9px 0}
+#offers .offer .tip{white-space:normal;overflow-wrap:anywhere}
+#offers .offer-mid .stamp .tip{width:min(184px,56vw);left:-49px;right:auto}
+#cards .stamp .tip{white-space:normal;max-width:min(176px,52cqw);right:-33px}
+#cards .primaryOffer .stamp .tip{left:0;right:auto}
+#cards .lotCompare{white-space:normal}
+#cards .prices .offerPick label{min-width:0}
+@media(min-width:950px) and (max-height:845px){
+ body.aa-choosing .aa-choice{width:min(58%,730px);right:2.5%;left:auto;transform:none}
+}
+@media(max-width:730px) and (max-height:880px){
+ body.aa-choosing #cards .detail{display:none}
+ body.aa-choosing #cards .winner{padding-top:7px;padding-bottom:3px}
+ body.aa-choosing #cards .product{padding-top:8px}
+ body.aa-choosing .heroText{padding-block:11px}
+ body.aa-choosing #heroTitle{margin-bottom:7px}
+ body.aa-choosing #cards .primaryOffer{margin-top:4px}
+}
+@media(max-width:370px){
+ #cards .prices tr>:first-child{padding-left:8px}
+ #cards .prices tr>:last-child{padding-right:7px}
+ #cards .stamp .tip{right:-25px}
+}
+
+#cards .vendorMenu{overflow:hidden;vertical-align:middle;min-height:25px;padding-inline:1px}
+#cards .vendorMenu select{min-width:0;max-width:100%;inset:0;width:100%;height:100%}
+#cards .quoteNote{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+#cards .spec .coaButton:focus-visible{outline-color:white}
+@media(max-width:400px){#cards .spec .coaButton{margin-left:auto}}
